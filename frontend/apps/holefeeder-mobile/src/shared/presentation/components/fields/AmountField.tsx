@@ -1,6 +1,6 @@
 import { AmountTone, LocalFormatter } from '@holefeeder/shared/core';
 import { useEffect, useMemo } from 'react';
-import { TextInput } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAmountInput } from '@/shared/presentation/components/fields/use-amount-input';
 import { AppReact } from '@/shared/presentation/components/native/AppReact';
 import { AppRow } from '@/shared/presentation/components/native/AppRow';
@@ -12,6 +12,12 @@ import { fontWeight } from '@/types/theme';
 
 const AMOUNT_FONT_SIZE = 48;
 const SYMBOL_FONT_SIZE = 28;
+
+const amountStyle = {
+  textAlign: 'center',
+  fontSize: AMOUNT_FONT_SIZE,
+  fontWeight: fontWeight.semiBold,
+} as const;
 
 export type AmountFieldProps = {
   amount: number;
@@ -51,22 +57,22 @@ export const AmountField = ({ amount, onAmountChange, tone = 'neutral', autoFocu
       <AppSpacer />
       {currency.position === 'before' && symbol}
       <AppReact matchContents>
-        <TextInput
-          value={text}
-          keyboardType="decimal-pad"
-          onChangeText={handleChangeText}
-          ref={inputRef}
-          onFocus={handleFocus}
-          onSelectionChange={(event) => handleSelectionChange(event.nativeEvent.selection)}
-          autoCorrect={false}
-          testID={testID}
-          style={{
-            textAlign: 'center',
-            fontSize: AMOUNT_FONT_SIZE,
-            fontWeight: fontWeight.semiBold,
-            color: amountColor,
-          }}
-        />
+        <View>
+          <Text style={[amountStyle, { opacity: 0 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {text}
+          </Text>
+          <TextInput
+            value={text}
+            keyboardType="decimal-pad"
+            onChangeText={handleChangeText}
+            ref={inputRef}
+            onFocus={handleFocus}
+            onSelectionChange={(event) => handleSelectionChange(event.nativeEvent.selection)}
+            autoCorrect={false}
+            testID={testID}
+            style={[amountStyle, StyleSheet.absoluteFill, { color: amountColor }]}
+          />
+        </View>
       </AppReact>
       {currency.position === 'after' && symbol}
       <AppSpacer />
