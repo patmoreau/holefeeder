@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -39,6 +40,15 @@ public class GetDashboardSummaryComponent(ServerForTest server, ITestOutputHelpe
             .And("the user paid last month's rent but not this month's", TheUserPaidLastMonthsRentButNotThisMonths)
             .When("the user gets the dashboard summary", GettingTheDashboardSummary)
             .Then<HttpResponseMessage>("the rent is projected into the net flow", TheRentIsProjectedIntoTheNetFlow)
+            .PlayAsync();
+
+    [Fact]
+    public Task WhenTheUserIsStillInThePreviousPeriod() =>
+        ScenarioRunner.Create("Getting the dashboard summary on a date behind the server's", _scenarioOutput)
+            .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
+            .And("the user spent last month and this month", TheUserSpentLastMonthAndThisMonth)
+            .When("the user gets the dashboard summary for the last day of last month", GettingTheDashboardSummaryForTheLastDayOfLastMonth)
+            .Then<HttpResponseMessage>("the summary covers last month", TheSummaryCoversLastMonth)
             .PlayAsync();
 
     [Fact]
@@ -98,6 +108,14 @@ public class GetDashboardSummaryComponent(ServerForTest server, ITestOutputHelpe
         await budget.APaymentAsync(rentFlow, rent, lastMonth, lastMonth, 1000m);
     }
 
+    private async Task TheUserSpentLastMonthAndThisMonth()
+    {
+        var budget = new BudgetForTest(_user, server.Database);
+        var food = await budget.ACategoryAsync(CategoryType.Expense);
+        await budget.ATransactionAsync(food, CurrentMonth.AddMonths(-1), 100.1m);
+        await budget.ATransactionAsync(food, CurrentMonth, 300.3m);
+    }
+
     private async Task AnotherUserSpentThisMonth()
     {
         var otherUser = await AUser().SavedInDbAsync(server.Database);
@@ -109,6 +127,21 @@ public class GetDashboardSummaryComponent(ServerForTest server, ITestOutputHelpe
     {
         using var client = server.CreateClientFor(_user.IdentityObjectId);
         return await client.GetAsync(new Uri("/api/v2/dashboard/summary", UriKind.Relative));
+    }
+
+    private async Task<HttpResponseMessage> GettingTheDashboardSummaryForTheLastDayOfLastMonth()
+    {
+        using var client = server.CreateClientFor(_user.IdentityObjectId);
+        var date = CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return await client.GetAsync(new Uri($"/api/v2/dashboard/summary?date={date}", UriKind.Relative));
+    }
+
+    private static async Task TheSummaryCoversLastMonth(Ensure<HttpResponseMessage> response)
+    {
+        response.Should().BeValid();
+        response.Value.StatusCode.Should().Be(HttpStatusCode.OK);
+        var summary = await response.Value.Content.ReadFromJsonAsync<SummaryJson>();
+        summary!.CurrentExpenses.Should().Be(100.1m);
     }
 
     private static Task TheCurrentPeriodIsComparedWithTheAverage(Ensure<HttpResponseMessage> response) =>

@@ -21,12 +21,13 @@ internal static class GetDashboardSummaryEndpoint
     }
 
     private static async Task<IResult> HandlerAsync(
+        DateOnly? date,
         UserContextAccessor userContextAccessor,
         TimeProvider timeProvider,
         GetDashboardSummaryUseCase useCase,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+        var today = date ?? DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
         var request = new GetDashboardSummaryRequest(userContextAccessor.Current, today);
 
         var summaryResult = await useCase.HandleAsync(request, cancellationToken);
