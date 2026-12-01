@@ -14,10 +14,10 @@ const logger = Logger.create('AuthenticationProvider');
 const InternalAuthenticationProvider = ({ children, config }: { children: React.ReactNode; config: AuthConfig }) => {
   const { user, getCredentials, isLoading, authorize, clearSession } = useAuth0();
 
-  const getToken = async (): Promise<TokenInfo | undefined> => {
+  const getToken = useCallback(async (): Promise<TokenInfo | undefined> => {
     const credentials = await getCredentials();
     return credentials ? { token: credentials.accessToken, expiresAt: credentials.expiresAt } : undefined;
-  };
+  }, [getCredentials]);
 
   const login = useCallback(
     async (options?: LoginOptions) => {
@@ -59,15 +59,16 @@ const InternalAuthenticationProvider = ({ children, config }: { children: React.
     }
   }, [clearSession, config.logoutRedirectUri]);
 
-  const memoizedUser = useMemo(() => user, [user]);
-
-  const value: AuthenticationState = {
-    user: memoizedUser ?? undefined,
-    isLoading: isLoading,
-    getToken: getToken,
-    login: login,
-    logout: logout,
-  };
+  const value: AuthenticationState = useMemo(
+    () => ({
+      user: user ?? undefined,
+      isLoading: isLoading,
+      getToken: getToken,
+      login: login,
+      logout: logout,
+    }),
+    [user, isLoading, getToken, login, logout]
+  );
 
   return <AuthenticationContext.Provider value={value}>{children}</AuthenticationContext.Provider>;
 };
