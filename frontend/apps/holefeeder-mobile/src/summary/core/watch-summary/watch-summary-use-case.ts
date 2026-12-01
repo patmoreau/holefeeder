@@ -1,10 +1,10 @@
-import { type AsyncResult, DateInterval, Money, Result, today } from '@holefeeder/shared/core';
+import { type AsyncResult, DateInterval, type DateOnly, Money, Result } from '@holefeeder/shared/core';
 import { Settings } from '@holefeeder/shared/core';
 import { calculateSummary, SummaryResult } from '../calculate-summary';
 import { SummaryData } from '../summary-data';
 import { SummaryRepository } from '../summary-repository';
 
-export const WatchSummaryUseCase = (settings: Settings, repository: SummaryRepository) => {
+export const WatchSummaryUseCase = (settings: Settings, repository: SummaryRepository, asOf: DateOnly) => {
   const watch = (onDataChange: (result: AsyncResult<ComputedSummary>) => void) =>
     repository.watch((result: AsyncResult<SummaryData[]>) => {
       if (result.isLoading || result.isFailure) {
@@ -12,7 +12,7 @@ export const WatchSummaryUseCase = (settings: Settings, repository: SummaryRepos
         return;
       }
 
-      const dateIntervalResult = DateInterval.createFrom(today(), 0, settings.effectiveDate, settings.intervalType, settings.frequency);
+      const dateIntervalResult = DateInterval.createFrom(asOf, 0, settings.effectiveDate, settings.intervalType, settings.frequency);
       if (!dateIntervalResult.isSuccess) {
         onDataChange(dateIntervalResult);
         return;

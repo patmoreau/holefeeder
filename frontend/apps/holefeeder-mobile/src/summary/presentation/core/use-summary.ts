@@ -1,4 +1,4 @@
-import { type AsyncResult, Result } from '@holefeeder/shared/core';
+import { type AsyncResult, Result, today } from '@holefeeder/shared/core';
 import { DefaultSettings } from '@holefeeder/shared/core';
 import { useEffect, useMemo, useState } from 'react';
 import { useSettings } from '@/shared/presentation/core/use-settings';
@@ -12,9 +12,11 @@ export const useSummary = (): AsyncResult<ComputedSummary> => {
 
   const settings = useMemo(() => (settingsResult.isSuccess ? settingsResult.value : DefaultSettings), [settingsResult]);
 
+  const asOf = today();
+
   const useCase = useMemo(() => {
-    return WatchSummaryUseCase(settings, summaryRepository);
-  }, [summaryRepository, settings]);
+    return WatchSummaryUseCase(settings, summaryRepository, asOf);
+  }, [summaryRepository, settings, asOf]);
 
   useEffect(() => {
     const unsubscribe = useCase.watch(setSummary);

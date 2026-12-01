@@ -1,13 +1,12 @@
-import { CategoryTypes, type AsyncResult, DateIntervalTypes, Money, today, withDate } from '@holefeeder/shared/core';
+import { CategoryTypes, type AsyncResult, DateIntervalTypes, DateOnly, Money, withDate } from '@holefeeder/shared/core';
 import { aSettings } from '@holefeeder/shared/testkit';
 import { waitFor } from '@testing-library/react-native';
-import { startOfMonth } from 'date-fns';
 import { aSummaryData } from '@/summary/__tests__/summary-data-for-test';
 import { SummaryRepositoryInMemory } from '@/summary/__tests__/summary-repository-in-memory';
 import { ComputedSummary, WatchSummaryUseCase } from '@/summary/core/watch-summary/watch-summary-use-case';
 
 describe('WatchCategoriesUseCase', () => {
-  const asOfDate = withDate(startOfMonth(today())).toDateOnly();
+  const asOfDate = DateOnly.valid('2026-11-01');
   const settings = aSettings({
     effectiveDate: asOfDate,
     intervalType: DateIntervalTypes.monthly,
@@ -18,7 +17,7 @@ describe('WatchCategoriesUseCase', () => {
 
   beforeEach(() => {
     repository = SummaryRepositoryInMemory();
-    useCase = WatchSummaryUseCase(settings, repository);
+    useCase = WatchSummaryUseCase(settings, repository, asOfDate);
   });
 
   it('returns summary when repository succeeds', async () => {

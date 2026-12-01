@@ -1,14 +1,13 @@
-import { type AsyncResult, DateIntervalTypes, today, withDate } from '@holefeeder/shared/core';
+import { type AsyncResult, DateIntervalTypes, DateOnly, withDate } from '@holefeeder/shared/core';
 import { aSettings } from '@holefeeder/shared/testkit';
 import { waitFor } from '@testing-library/react-native';
-import { startOfMonth } from 'date-fns';
 import { aCashflowVariation } from '@/flows/core/flows/__tests__/cashflow-variation-for-test';
 import { FlowsRepositoryInMemory } from '@/flows/core/flows/__tests__/flows-repository-in-memory';
 import { UpcomingFlow } from '@/flows/core/flows/upcoming-flow';
 import { WatchUpcomingFlowsUseCase } from '@/flows/core/flows/watch-upcoming/watch-upcoming-flows-use-case';
 
 describe('WatchUpcomingFlowsUseCase', () => {
-  const asOfDate = withDate(startOfMonth(today())).toDateOnly();
+  const asOfDate = DateOnly.valid('2026-11-01');
   const settings = aSettings({
     effectiveDate: asOfDate,
     intervalType: DateIntervalTypes.monthly,
@@ -19,7 +18,7 @@ describe('WatchUpcomingFlowsUseCase', () => {
 
   beforeEach(() => {
     repository = FlowsRepositoryInMemory();
-    useCase = WatchUpcomingFlowsUseCase(settings, repository);
+    useCase = WatchUpcomingFlowsUseCase(settings, repository, asOfDate);
   });
 
   it('should return upcoming flows when repository succeeds', async () => {

@@ -1,9 +1,9 @@
-import { AsyncResult, DateInterval, Result, today, Settings } from '@holefeeder/shared/core';
+import { AsyncResult, DateInterval, DateOnly, Result, Settings } from '@holefeeder/shared/core';
 import { CashflowVariation } from '@/flows/core/flows/cashflow-variation';
 import { UpcomingFlow } from '@/flows/core/flows/upcoming-flow';
 import { FlowsRepository } from '../flows-repository';
 
-export const WatchUpcomingFlowsUseCase = (settings: Settings, repository: FlowsRepository) => {
+export const WatchUpcomingFlowsUseCase = (settings: Settings, repository: FlowsRepository, asOf: DateOnly) => {
   const watch = (onDataChange: (result: AsyncResult<UpcomingFlow[]>) => void) =>
     repository.watchCashflowVariations((result: AsyncResult<CashflowVariation[]>) => {
       if (result.isLoading || result.isFailure) {
@@ -11,7 +11,7 @@ export const WatchUpcomingFlowsUseCase = (settings: Settings, repository: FlowsR
         return;
       }
 
-      const dateIntervalResult = DateInterval.createFrom(today(), 0, settings.effectiveDate, settings.intervalType, settings.frequency);
+      const dateIntervalResult = DateInterval.createFrom(asOf, 0, settings.effectiveDate, settings.intervalType, settings.frequency);
       if (!dateIntervalResult.isSuccess) {
         onDataChange(dateIntervalResult);
         return;

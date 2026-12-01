@@ -1,4 +1,4 @@
-import { type AsyncResult, Result } from '@holefeeder/shared/core';
+import { type AsyncResult, Result, today } from '@holefeeder/shared/core';
 import { DefaultSettings } from '@holefeeder/shared/core';
 import { useEffect, useMemo, useState } from 'react';
 import { UpcomingFlow } from '@/flows/core/flows/upcoming-flow';
@@ -13,11 +13,13 @@ export const useUpcomingFlows = (): AsyncResult<UpcomingFlow[]> => {
 
   const settings = useMemo(() => (settingsResult.isSuccess ? settingsResult.value : DefaultSettings), [settingsResult]);
 
+  const asOf = today();
+
   const useCase = useMemo(() => {
     if (settingsResult.isLoading) return null;
 
-    return WatchUpcomingFlowsUseCase(settings, flowRepository);
-  }, [flowRepository, settings, settingsResult.isLoading]);
+    return WatchUpcomingFlowsUseCase(settings, flowRepository, asOf);
+  }, [flowRepository, settings, settingsResult.isLoading, asOf]);
 
   useEffect(() => {
     if (!useCase) {
