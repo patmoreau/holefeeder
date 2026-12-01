@@ -132,8 +132,8 @@ public class GetDashboardSummaryComponent(ServerForTest server, ITestOutputHelpe
     private async Task<HttpResponseMessage> GettingTheDashboardSummaryForTheLastDayOfLastMonth()
     {
         using var client = server.CreateClientFor(_user.IdentityObjectId);
-        var date = CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        return await client.GetAsync(new Uri($"/api/v2/dashboard/summary?date={date}", UriKind.Relative));
+        var asOfDate = CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return await client.GetAsync(new Uri($"/api/v2/dashboard/summary?asOfDate={asOfDate}", UriKind.Relative));
     }
 
     private static async Task TheSummaryCoversLastMonth(Ensure<HttpResponseMessage> response)

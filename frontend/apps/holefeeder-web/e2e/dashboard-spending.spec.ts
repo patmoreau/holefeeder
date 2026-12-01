@@ -43,16 +43,16 @@ test.describe('Dashboard spending', () => {
     test('ShouldAskForTheSummaryOfTheUserLocalDate', async ({ page }) => {
       await signedIn(page);
       await page.clock.setFixedTime(new Date('2026-11-30T21:00:00-05:00'));
-      let date: string | null = null;
+      let asOfDate: string | null = null;
       await page.route(summaryRoute, async (route) => {
-        date = new URL(route.request().url()).searchParams.get('date');
+        asOfDate = new URL(route.request().url()).searchParams.get('asOfDate');
         await route.fulfill({ json: aSummary() });
       });
 
       await page.goto('/');
 
       await expect(page.getByTestId('dashboard-current-spending')).toHaveText('$1,847.63');
-      expect(date).toBe('2026-11-30');
+      expect(asOfDate).toBe('2026-11-30');
     });
   });
 
