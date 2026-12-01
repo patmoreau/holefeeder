@@ -1,10 +1,11 @@
-import { type AsyncResult, DateInterval, Id, Result, today } from '@holefeeder/shared/core';
+import { type AsyncResult, DateInterval, Id, Result } from '@holefeeder/shared/core';
 import { DefaultSettings } from '@holefeeder/shared/core';
 import { useEffect, useMemo, useState } from 'react';
 import { AccountDetail } from '@/accounts/core/account-detail';
 import { WatchAccountVariationUseCase } from '@/accounts/core/watch-account-variation/watch-account-variation-use-case';
 import { useSettings } from '@/shared/presentation/core/use-settings';
 import { useRepositories } from '@/shared/repositories/core/use-repositories';
+import { useToday } from '@/shared/today/core/use-today';
 
 export const useAccountDetail = (id: Id): AsyncResult<AccountDetail> => {
   const { accountRepository, flowRepository } = useRepositories();
@@ -12,10 +13,11 @@ export const useAccountDetail = (id: Id): AsyncResult<AccountDetail> => {
   const [account, setAccount] = useState<AsyncResult<AccountDetail>>(Result.loading());
 
   const settings = settingsResult.isSuccess ? settingsResult.value : DefaultSettings;
+  const asOf = useToday();
 
   const dateIntervalResult = useMemo(
-    () => DateInterval.createFrom(today(), 0, settings.effectiveDate, settings.intervalType, settings.frequency),
-    [settings.effectiveDate, settings.intervalType, settings.frequency]
+    () => DateInterval.createFrom(asOf, 0, settings.effectiveDate, settings.intervalType, settings.frequency),
+    [asOf, settings.effectiveDate, settings.intervalType, settings.frequency]
   );
 
   const useCase = useMemo(() => {

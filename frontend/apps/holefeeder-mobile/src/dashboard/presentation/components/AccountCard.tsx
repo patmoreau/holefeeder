@@ -1,4 +1,4 @@
-import { AmountTone, Id, LocalFormatter, today } from '@holefeeder/shared/core';
+import { AmountTone, Id, LocalFormatter } from '@holefeeder/shared/core';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type ViewInstance, type ViewProps } from 'react-native';
@@ -12,6 +12,7 @@ import { AppText } from '@/shared/presentation/components/AppText';
 import { AppLoadingIndicator } from '@/shared/presentation/components/native/AppLoadingIndicator';
 import { useLocaleFormatter } from '@/shared/presentation/core/use-local-formatter';
 import { useStyles } from '@/shared/theme/core/use-styles';
+import { useToday } from '@/shared/today/core/use-today';
 import { fontWeight, spacing } from '@/types/theme/design-tokens';
 import { Theme } from '@/types/theme/theme';
 
@@ -80,6 +81,7 @@ const transition = SharedTransition.duration(500).springify().damping(20).stiffn
 
 export const AccountCard = ({ account, width = 300, minHeight, onMeasure, style, onPress, ...props }: AccountCardProps) => {
   const { t } = useTranslation();
+  const asOf = useToday();
   const { currentLocale, currencyCode } = useLocaleFormatter();
   const styles = useStyles(createStyles);
   const pressableRef = useRef<ViewInstance>(null);
@@ -132,7 +134,7 @@ export const AccountCard = ({ account, width = 300, minHeight, onMeasure, style,
                   <View style={styles.projectedSection}>
                     <View style={{ flex: 1, flexDirection: 'column', alignItems: 'flex-start' }}>
                       <AppText variant={'footnote'}>{t(tk.accountCard.updated)}</AppText>
-                      <AppText variant={'default'}>{LocalFormatter.date(detail.lastTransactionDate!, today(), currentLocale, t)}</AppText>
+                      <AppText variant={'default'}>{LocalFormatter.date(detail.lastTransactionDate!, asOf, currentLocale, t)}</AppText>
                     </View>
                     <View style={{ flex: 1, flexDirection: 'column', alignItems: 'flex-end' }}>
                       <AppText variant={'footnote'}>{t(tk.accountCard.projected)}</AppText>

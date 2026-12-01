@@ -1,4 +1,4 @@
-import { DateInterval, LocalFormatter, today, DefaultSettings } from '@holefeeder/shared/core';
+import { DateInterval, LocalFormatter, DefaultSettings } from '@holefeeder/shared/core';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { AppText as NativeAppText } from '@/shared/presentation/components/nativ
 import { useLocaleFormatter } from '@/shared/presentation/core/use-local-formatter';
 import { useSettings } from '@/shared/presentation/core/use-settings';
 import { useStyles } from '@/shared/theme/core/use-styles';
+import { useToday } from '@/shared/today/core/use-today';
 import { useSummary } from '@/summary/presentation/core/use-summary';
 import { fontWeight, spacing } from '@/types/theme/design-tokens';
 import { Theme } from '@/types/theme/theme';
@@ -49,16 +50,17 @@ export const InsightsPeriodHeader = ({ title, amount, badge }: InsightsPeriodHea
   const { currentLocale, currencyCode } = useLocaleFormatter();
   const styles = useStyles(createStyles);
   const headerHeight = useHeaderHeight();
+  const asOf = useToday();
 
   const settings = settingsResult.isSuccess ? settingsResult.value : DefaultSettings;
 
   const periodLabel = useMemo(() => {
-    const intervalResult = DateInterval.createFrom(today(), 0, settings.effectiveDate, settings.intervalType, settings.frequency);
+    const intervalResult = DateInterval.createFrom(asOf, 0, settings.effectiveDate, settings.intervalType, settings.frequency);
     if (!intervalResult.isSuccess) return null;
 
     const { start, end } = intervalResult.value;
     return LocalFormatter.dateRange(start, end, i18n.language);
-  }, [settings, i18n.language]);
+  }, [asOf, settings, i18n.language]);
 
   if (!periodLabel) return null;
 

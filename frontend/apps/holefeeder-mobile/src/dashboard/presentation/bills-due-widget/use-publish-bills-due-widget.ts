@@ -1,10 +1,11 @@
-import { Logger, Result, today } from '@holefeeder/shared/core';
+import { Logger, Result } from '@holefeeder/shared/core';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { BillsDueWidgetPublisher } from '@/dashboard/core/publish-bills-due-widget/bills-due-widget-publisher';
 import { PublishBillsDueWidgetUseCase } from '@/dashboard/core/publish-bills-due-widget/publish-bills-due-widget-use-case';
 import { useUpcomingFlows } from '@/flows/presentation/upcoming/use-upcoming-flows';
 import { useAuth } from '@/shared/auth/core/use-auth';
+import { useToday } from '@/shared/today/core/use-today';
 import { useSummary } from '@/summary/presentation/core/use-summary';
 
 const logger = Logger.create('usePublishBillsDueWidget');
@@ -19,6 +20,7 @@ export const usePublishBillsDueWidget = (publisher: BillsDueWidgetPublisher) => 
   const { user } = useAuth();
   const useCase = useMemo(() => PublishBillsDueWidgetUseCase(publisher), [publisher]);
   const [activations, setActivations] = useState(0);
+  const asOf = useToday();
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (appState) => {
@@ -36,6 +38,6 @@ export const usePublishBillsDueWidget = (publisher: BillsDueWidgetPublisher) => 
     }
     if (!upcomingFlows.isSuccess || !summary.isSuccess) return;
 
-    useCase.execute(upcomingFlows.value, summary.value, today()).then(logFailure);
-  }, [user, upcomingFlows, summary, useCase, activations]);
+    useCase.execute(upcomingFlows.value, summary.value, asOf).then(logFailure);
+  }, [user, upcomingFlows, summary, useCase, activations, asOf]);
 };

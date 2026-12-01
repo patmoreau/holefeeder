@@ -186,8 +186,12 @@ That modifier only reaches SwiftUI fields, so `AppFieldGroup` also calls
 
 ## Provider Nesting (root `_layout.tsx`)
 
-`LanguageProvider` → `ThemeProvider` → `CombinedInsightProvider` → `InsightsRangeProvider` → `AuthenticationProvider` → `PowerSyncAuthProvider` → `RepositoryProvider`  
+`LanguageProvider` → `ThemeProvider` → `TodayProvider` → `CombinedInsightProvider` → `InsightsRangeProvider` → `AuthenticationProvider` → `PowerSyncAuthProvider` → `RepositoryProvider`  
 (the auth layer becomes `E2eAuthenticationProvider` in E2E builds — see Config / Environments)  
+`TodayProvider` holds the local date and moves it at midnight and whenever the app comes
+back to the foreground; anything that depends on the current period reads it through
+`useToday()` instead of calling `today()`, so the period follows the day without a relaunch.
+Form defaults still call `today()`: they want the date the form opened.  
 Route protection uses `<Stack.Protected guard={...} redirectTo={entry}>` inside `HolefeederContent` — no manual redirects.
 Since SDK 58 a guarded screen renders as a redirect rather than disappearing, so every guard
 needs `redirectTo` (`/Welcome`, `/Registering` or `/`); without it the root stack, which has no

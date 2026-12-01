@@ -1,4 +1,4 @@
-import { AmountTone, LocalFormatter, today } from '@holefeeder/shared/core';
+import { AmountTone, LocalFormatter } from '@holefeeder/shared/core';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { AccountDetail } from '@/accounts/core/account-detail';
@@ -6,6 +6,7 @@ import { tk } from '@/i18n/translations';
 import { AppText } from '@/shared/presentation/components/AppText';
 import { useLocaleFormatter } from '@/shared/presentation/core/use-local-formatter';
 import { useStyles } from '@/shared/theme/core/use-styles';
+import { useToday } from '@/shared/today/core/use-today';
 import { borderRadius, fontSize, fontWeight, spacing } from '@/types/theme/design-tokens';
 import { Theme } from '@/types/theme/theme';
 
@@ -70,6 +71,7 @@ type Tone = 'positive' | 'negative' | 'neutral';
 
 export const AccountHeaderLargeCard = ({ account }: { account: AccountDetail }) => {
   const { t } = useTranslation();
+  const asOf = useToday();
   const { currentLocale, currencyCode } = useLocaleFormatter();
   const styles = useStyles(createStyles);
 
@@ -107,7 +109,7 @@ export const AccountHeaderLargeCard = ({ account }: { account: AccountDetail }) 
       </AppText>
       <View style={styles.divider} />
       <View style={styles.totals}>
-        {total(t(tk.accountCard.updated), LocalFormatter.date(account.lastTransactionDate!, today(), currentLocale, t), 'positive')}
+        {total(t(tk.accountCard.updated), LocalFormatter.date(account.lastTransactionDate!, asOf, currentLocale, t), 'positive')}
         {total(t(tk.accountCard.upcoming), LocalFormatter.currency(Math.abs(upcomingChange), currentLocale, currencyCode), upcomingTone)}
         {total(t(tk.accountCard.projected), LocalFormatter.currency(projected.amount, currentLocale, currencyCode), projected.tone)}
       </View>

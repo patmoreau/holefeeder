@@ -1,8 +1,9 @@
 import { Result } from '@holefeeder/shared/core';
 import { aSettings } from '@holefeeder/shared/testkit';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { RepositoryContextForTest } from '@/shared/repositories/__tests__/RepositoryContextForTest';
+import { TodayProvider } from '@/shared/today/presentation/TodayProvider';
 import { aCategorySpending } from '@/statistics/__tests__/category-spending-for-test';
 import { InsightsRepositoryInMemory } from '@/statistics/__tests__/insights-repository-in-memory';
 import { useCategorySpending } from '@/statistics/presentation/core/use-category-spending';
@@ -54,5 +55,22 @@ describe('useCategorySpending', () => {
     await waitFor(() => expect(result.current).not.toBeLoading());
 
     expect(result.current).toBeFailureWithErrors(['boom']);
+  });
+
+  it('watches the new day from midnight', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 10, 30, 23, 59, 0));
+    await renderHook(() => useCategorySpending(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <TodayProvider>
+          <RepositoryContextForTest repositories={{ insightsRepository }}>{children}</RepositoryContextForTest>
+        </TodayProvider>
+      ),
+    });
+
+    await act(async () => jest.advanceTimersByTime(60_000));
+
+    await waitFor(() => expect(insightsRepository.watchedDates().at(-1)).toBe('2026-12-01'));
+    jest.useRealTimers();
   });
 });

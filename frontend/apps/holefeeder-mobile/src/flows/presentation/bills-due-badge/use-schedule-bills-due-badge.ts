@@ -6,6 +6,7 @@ import { ScheduleDueBadgesUseCase } from '@/flows/core/flows/schedule-due-badges
 import { useUpcomingFlows } from '@/flows/presentation/upcoming/use-upcoming-flows';
 import { useAuth } from '@/shared/auth/core/use-auth';
 import { useBillsDueBadge } from '@/shared/bills-due-badge/core/use-bills-due-badge';
+import { useToday } from '@/shared/today/core/use-today';
 
 const logger = Logger.create('useScheduleBillsDueBadge');
 
@@ -16,6 +17,7 @@ export const useScheduleBillsDueBadge = (scheduler: BadgeScheduler) => {
   const enabled = switchedOn && !!user;
   const useCase = useMemo(() => ScheduleDueBadgesUseCase(scheduler), [scheduler]);
   const [activations, setActivations] = useState(0);
+  const asOf = useToday();
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (appState) => {
@@ -29,8 +31,8 @@ export const useScheduleBillsDueBadge = (scheduler: BadgeScheduler) => {
   useEffect(() => {
     if (isLoading || (enabled && !upcomingFlows.isSuccess)) return;
 
-    useCase.execute(enabled && upcomingFlows.isSuccess ? upcomingFlows.value : [], today()).then((result) => {
+    useCase.execute(enabled && upcomingFlows.isSuccess ? upcomingFlows.value : [], asOf).then((result) => {
       if (result.isFailure) logger.error('Error scheduling the bills due badge:', result.errors);
     });
-  }, [enabled, isLoading, upcomingFlows, useCase, activations]);
+  }, [enabled, isLoading, upcomingFlows, useCase, activations, asOf]);
 };

@@ -1,4 +1,4 @@
-import { type AsyncResult, Result } from '@holefeeder/shared/core';
+import { type AsyncResult, type DateOnly, Result } from '@holefeeder/shared/core';
 import { CategoryIncome } from '@/statistics/core/category-income';
 import { CategorySpending } from '@/statistics/core/category-spending';
 import { CategoryTagSpending } from '@/statistics/core/category-tag-spending';
@@ -14,6 +14,7 @@ export type InsightsRepositoryInMemory = InsightsRepository & {
   addCategoryTagSpending: (...items: CategoryTagSpending[]) => void;
   isLoading: () => void;
   isFailing: (errors: string[]) => void;
+  watchedDates: () => DateOnly[];
 };
 
 export const InsightsRepositoryInMemory = (): InsightsRepositoryInMemory => {
@@ -24,6 +25,7 @@ export const InsightsRepositoryInMemory = (): InsightsRepositoryInMemory => {
   const categoryTagSpendingInMemory: CategoryTagSpending[] = [];
   let loadingInMemory = false;
   let errorsInMemory: string[] = [];
+  const watchedDatesInMemory: DateOnly[] = [];
 
   const emit = <T>(items: T[], onDataChange: (result: AsyncResult<T[]>) => void) => {
     if (loadingInMemory) {
@@ -37,7 +39,10 @@ export const InsightsRepositoryInMemory = (): InsightsRepositoryInMemory => {
   };
 
   return {
-    watchCategorySpending: (onDataChange) => emit(categorySpendingInMemory, onDataChange),
+    watchCategorySpending: (onDataChange, effectiveDate) => {
+      watchedDatesInMemory.push(effectiveDate);
+      return emit(categorySpendingInMemory, onDataChange);
+    },
     watchCategoryIncome: (onDataChange) => emit(categoryIncomeInMemory, onDataChange),
     watchTagSpending: (onDataChange) => emit(tagSpendingInMemory, onDataChange),
     watchTagIncome: (onDataChange) => emit(tagIncomeInMemory, onDataChange),
@@ -49,5 +54,6 @@ export const InsightsRepositoryInMemory = (): InsightsRepositoryInMemory => {
     addCategoryTagSpending: (...items) => categoryTagSpendingInMemory.push(...items),
     isLoading: () => (loadingInMemory = true),
     isFailing: (errors) => (errorsInMemory = errors),
+    watchedDates: () => watchedDatesInMemory,
   };
 };
