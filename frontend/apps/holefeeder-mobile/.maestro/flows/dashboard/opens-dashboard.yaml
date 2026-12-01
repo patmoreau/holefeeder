@@ -14,3 +14,11 @@ tags:
     visible:
       id: 'dashboard-screen'
     timeout: 60000
+
+- swipe:
+    start: 50%, 40%
+    end: 50%, 90%
+    duration: 1500
+- takeScreenshot: dashboard-pulled
+- assertVisible:
+    id: 'dashboard-screen'

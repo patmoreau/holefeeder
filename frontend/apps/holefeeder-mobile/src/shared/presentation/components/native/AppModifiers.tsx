@@ -11,6 +11,7 @@ import {
   listRowSeparator,
   multilineTextAlignment,
   onAppear,
+  refreshable,
 } from '@expo/ui/swift-ui/modifiers';
 import type { ColorValue } from 'react-native';
 import {
@@ -53,6 +54,7 @@ export const AppModifiers = {
   border: (color: Color) => border({ color: color }),
   cornerRadius: (radius: number) => cornerRadius(radius),
   foregroundStyle: (color: Color) => foregroundStyle(color),
+  refreshable: (handler: () => Promise<void>) => refreshable(handler),
   onScrollOffsetChange: (handler: (offsetY: number) => void) => onScrollOffsetChange(handler),
   collapsingHeaderSource: (id: string) => collapsingHeaderSource(id),
   collapsingHeaderBar: (params: Parameters<typeof collapsingHeaderBar>[0]) => collapsingHeaderBar(params),

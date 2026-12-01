@@ -12,10 +12,12 @@ import { useUpcomingFlows } from '@/flows/presentation/upcoming/use-upcoming-flo
 import { AppColumn } from '@/shared/presentation/components/native/AppColumn';
 import { AppErrorSheet } from '@/shared/presentation/components/native/AppErrorSheet';
 import { AppList } from '@/shared/presentation/components/native/AppList';
+import { AppModifiers } from '@/shared/presentation/components/native/AppModifiers';
 import { AppNative } from '@/shared/presentation/components/native/AppNative';
 import { AppReact } from '@/shared/presentation/components/native/AppReact';
 import { AppCollapsingHeader, useCollapsingHeader } from '@/shared/presentation/components/native/collapsing-header';
 import { useMultipleWatches, withDefault } from '@/shared/presentation/core/use-multiple-watches';
+import { usePullToRefresh } from '@/shared/presentation/core/use-pull-to-refresh';
 import { useStyles } from '@/shared/theme/core/use-styles';
 import { NO_SUMMARY } from '@/summary/core/watch-summary/watch-summary-use-case';
 import { useSummary } from '@/summary/presentation/core/use-summary';
@@ -37,6 +39,7 @@ const DashboardScreen = () => {
   const upcomingQuery = useUpcomingFlows();
   const styles = useStyles(createStyles);
   const header = useCollapsingHeader();
+  const pull = usePullToRefresh();
 
   const onAccountPress = (id: Id, _layout: CardLayout) =>
     router.push({
@@ -66,7 +69,7 @@ const DashboardScreen = () => {
 
   return (
     <View style={{ flex: 1 }} testID="dashboard-screen">
-      <AppCollapsingHeader header={header} small={<SpendingHeaderSmallCard summary={dashboard} />}>
+      <AppCollapsingHeader header={header} refreshing={pull.refreshing} small={<SpendingHeaderSmallCard summary={dashboard} />}>
         <View style={{ paddingTop: header.collapsedHeight, paddingHorizontal: spacing.lg }}>
           <DashboardHeaderLargeCard summary={dashboard} upcomingFlows={upcomingFlows} />
         </View>
@@ -74,7 +77,7 @@ const DashboardScreen = () => {
 
       <View style={{ flex: 1 }}>
         <AppNative style={{ flex: 1 }}>
-          <AppList inset modifiers={header.listModifiers}>
+          <AppList inset modifiers={[...header.listModifiers, AppModifiers.refreshable(pull.refresh)]}>
             <AppColumn style={{ paddingTop: header.spacerHeight }}>
               <AppReact matchContents>
                 <AccountCardList accounts={accounts} onPress={onAccountPress} onAddPress={onAddAccountPress} />

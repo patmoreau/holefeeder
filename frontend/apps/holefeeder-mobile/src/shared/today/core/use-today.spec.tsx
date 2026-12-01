@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import React from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import { useToday } from '@/shared/today/core/use-today';
+import { useRefreshToday, useToday } from '@/shared/today/core/use-today';
 import { TodayProvider } from '@/shared/today/presentation/TodayProvider';
 
 describe('useToday', () => {
@@ -67,6 +67,17 @@ describe('useToday', () => {
     await act(async () => handlers.forEach((handler) => handler('background')));
 
     expect(result.current).toBe('2026-11-30');
+  });
+
+  it('moves the day when refreshed', async () => {
+    const { result } = await renderHook(() => ({ today: useToday(), refresh: useRefreshToday() }), {
+      wrapper: ({ children }: { children: React.ReactNode }) => <TodayProvider>{children}</TodayProvider>,
+    });
+    jest.setSystemTime(new Date(2026, 11, 3, 8, 0, 0));
+
+    await act(async () => result.current.refresh());
+
+    expect(result.current.today).toBe('2026-12-03');
   });
 
   it('stops listening when unmounted', async () => {

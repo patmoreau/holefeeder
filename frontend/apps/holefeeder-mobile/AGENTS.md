@@ -192,6 +192,11 @@ That modifier only reaches SwiftUI fields, so `AppFieldGroup` also calls
 back to the foreground; anything that depends on the current period reads it through
 `useToday()` instead of calling `today()`, so the period follows the day without a relaunch.
 Form defaults still call `today()`: they want the date the form opened.  
+Pull to refresh (`usePullToRefresh()` with `AppModifiers.refreshable`, on the Dashboard and
+Insights lists) re-reads the date through `useRefreshToday()` and resyncs through
+`ResyncContext`, which `PowerSyncAuthProvider` provides: it reconnects PowerSync and holds
+the spinner until a sync completes, for at most 10 seconds. The list's own spinner draws
+behind the collapsing header, so `AppCollapsingHeader` shows one below it (`refreshing`).  
 Route protection uses `<Stack.Protected guard={...} redirectTo={entry}>` inside `HolefeederContent` — no manual redirects.
 Since SDK 58 a guarded screen renders as a redirect rather than disappearing, so every guard
 needs `redirectTo` (`/Welcome`, `/Registering` or `/`); without it the root stack, which has no
