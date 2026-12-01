@@ -203,6 +203,23 @@ anchor, falls through to `+not-found`.
   There is no `.env.e2e` — the flag is passed on the command line, and dotenv does not
   override variables already set in the environment.
 
+### Auth0 session
+
+`AuthenticationProvider` remembers the signed-in user in `AppStorage`
+(`auth_signed_in_user`). At launch the Auth0 SDK renews an expired access token and,
+when that renewal fails for any reason, reports no user. The provider tells the
+failures apart with `isSessionRevoked`:
+
+- Auth0 refused the refresh token (`invalid_grant`, …) or the device holds no
+  session: the stored credentials and local database are cleared and the user lands on
+  Welcome.
+- Anything else (no network, Auth0 down): the remembered user stays signed in, and the
+  next `getToken` renews the session.
+
+`getToken` asks for a token valid at least 60 seconds. Sign-out ends the Auth0 session
+first and clears the local database only after; when ending the session fails, it still
+signs out on the device.
+
 ### E2E authentication
 
 When `EXPO_PUBLIC_E2E=true`, `_layout.tsx` mounts `E2eAuthenticationProvider` instead of

@@ -7,5 +7,8 @@ export const AppStorageInMmkv = (): AppStorage => {
   return {
     setString: (key: string, value: string) => storage.set(key, value),
     getString: (key: string) => storage.getString(key),
+    remove: (key: string) => {
+      storage.remove(key);
+    },
   };
 };

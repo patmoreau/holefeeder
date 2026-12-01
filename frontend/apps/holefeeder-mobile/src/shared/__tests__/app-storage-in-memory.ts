@@ -21,6 +21,12 @@ export const AppStorageInMemory = (): AppStorageInMemory => {
       }
       return storage.get(key);
     },
+    remove: (key: string) => {
+      if (simulatedError) {
+        throw simulatedError;
+      }
+      storage.delete(key);
+    },
     simulateError: (error: Error) => {
       simulatedError = error;
     },

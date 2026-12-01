@@ -94,7 +94,7 @@ const RootLayout = () => {
           <CombinedInsightProvider storage={appStorage}>
             <InsightsRangeProvider storage={appStorage}>
               <BillsDueBadgeProvider storage={appStorage} permission={notificationPermission}>
-                <AuthProvider config={config.value.authConfig}>
+                <AuthProvider config={config.value.authConfig} storage={appStorage}>
                   <PowerSyncAuthProvider database={database} config={config.value}>
                     <RepositoryProvider database={database}>
                       <RegistrationProvider apiConfig={config.value.apiConfig}>
