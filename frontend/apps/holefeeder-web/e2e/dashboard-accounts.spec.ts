@@ -226,4 +226,14 @@ test.describe('Dashboard accounts', () => {
     await expect(page.getByTestId('dashboard-account-card')).toHaveCount(0);
     await expect(page.getByTestId('dashboard-account-skeleton')).toHaveCount(0);
   });
+
+  test('ShouldShowErrorWhenAccountsAreUnreadable', async ({ page }) => {
+    await signedIn(page);
+    await page.route(accountsRoute, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
+
+    await page.goto('/');
+
+    await expect(page.getByTestId('dashboard-accounts-error')).toHaveText('Your accounts could not be loaded.');
+    await expect(page.getByTestId('dashboard-account-skeleton')).toHaveCount(0);
+  });
 });

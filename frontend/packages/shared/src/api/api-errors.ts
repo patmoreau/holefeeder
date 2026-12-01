@@ -6,6 +6,7 @@ export const ApiErrors = {
   conflict: 'conflict',
   requestError: 'request-error',
   serverError: 'server-error',
+  invalidResponse: 'invalid-response',
 } as const;
 
 export type ApiError = (typeof ApiErrors)[keyof typeof ApiErrors];

@@ -1,4 +1,4 @@
-import { ApiClient } from '@holefeeder/shared/api';
+import { ApiClient, ApiErrors } from '@holefeeder/shared/api';
 import { type AsyncResult, Result } from '@holefeeder/shared/core';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useAuthentication } from '@/shared/auth/authentication-context';
@@ -16,7 +16,12 @@ export const useApiQuery = <TRaw, T>(endpoint: string, map: (raw: TRaw) => T): A
 
   const load = useEffectEvent(async (): Promise<Result<T>> => {
     const response = await ApiClient(auth, apiConfig).get<TRaw>(endpoint);
-    return response.isSuccess ? Result.success(map(response.value)) : response;
+    if (!response.isSuccess) return response;
+    try {
+      return Result.success(map(response.value));
+    } catch {
+      return Result.failure([ApiErrors.invalidResponse]);
+    }
   });
 
   useEffect(() => {
