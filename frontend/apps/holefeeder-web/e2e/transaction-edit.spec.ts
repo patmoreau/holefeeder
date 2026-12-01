@@ -109,7 +109,7 @@ test.describe('Edit transaction', () => {
   });
 
   test('ShouldOpenTheTransactionFromTheAccountPage', async ({ page }) => {
-    await page.route(`**/gateway/api/v2/accounts/${chequing.id}/detail`, (route) =>
+    await page.route(`**/gateway/api/v2/accounts/${chequing.id}/detail*`, (route) =>
       route.fulfill({
         json: {
           id: chequing.id,

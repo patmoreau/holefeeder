@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { signedIn } from './support/auth';
 
-const accountsRoute = '**/gateway/api/v2/dashboard/accounts';
+const accountsRoute = '**/gateway/api/v2/dashboard/accounts*';
 
 const positive = 'rgb(46, 125, 50)';
 const negative = 'rgb(211, 47, 47)';

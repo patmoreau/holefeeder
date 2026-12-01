@@ -3,7 +3,7 @@ import { signedIn } from './support/auth';
 
 const accountId = '3f2504e0-4f89-11d3-9a0c-0305e82c3301';
 const savingsId = '3f2504e0-4f89-11d3-9a0c-0305e82c3302';
-const detailRoute = `**/gateway/api/v2/accounts/${accountId}/detail`;
+const detailRoute = `**/gateway/api/v2/accounts/${accountId}/detail*`;
 const transactionsRoute = `**/gateway/api/v2/accounts/${accountId}/transactions**`;
 
 const positive = 'rgb(46, 125, 50)';

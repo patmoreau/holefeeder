@@ -131,7 +131,7 @@ test.describe('Transaction actions', () => {
   });
 
   test('ShouldDeleteFromTheAccountPage', async ({ page }) => {
-    await page.route(`**/gateway/api/v2/accounts/${chequing.id}/detail`, (route) =>
+    await page.route(`**/gateway/api/v2/accounts/${chequing.id}/detail*`, (route) =>
       route.fulfill({
         json: {
           id: chequing.id,

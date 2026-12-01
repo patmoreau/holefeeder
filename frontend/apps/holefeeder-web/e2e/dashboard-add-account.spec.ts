@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { signedIn } from './support/auth';
 
-const accountsRoute = '**/gateway/api/v2/dashboard/accounts';
+const accountsRoute = '**/gateway/api/v2/dashboard/accounts*';
 const openRoute = '**/gateway/api/v2/accounts/open-account';
 const favoriteRoute = '**/gateway/api/v2/accounts/favorite-account';
 

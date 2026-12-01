@@ -54,7 +54,7 @@ const pointAt = async (page: Page, index: number, count = 6) => {
 const withOverview = async (page: Page, overview: unknown = anOverview()) => {
   const requested: string[] = [];
   await page.route(overviewRoute, (route) => {
-    requested.push(new URL(route.request().url()).search);
+    requested.push(new URL(route.request().url()).searchParams.get('periods') ?? '');
     return route.fulfill({ json: overview });
   });
   return requested;
@@ -297,7 +297,7 @@ test.describe('Insights', () => {
     const options = page.getByTestId('insights-range').getByRole('button');
     await expect(options).toHaveText(['3 months', '6 months', '1 year']);
     await expect(options.nth(1)).toHaveAttribute('aria-pressed', 'true');
-    expect(new Set(requested)).toEqual(new Set(['?periods=6']));
+    expect(new Set(requested)).toEqual(new Set(['6']));
   });
 
   test('ShouldSwitchTheRange', async ({ page }) => {
@@ -307,19 +307,19 @@ test.describe('Insights', () => {
     await page.getByTestId('insights-range').getByRole('button', { name: '1 year' }).click();
 
     await expect(page.getByTestId('insights-range').getByRole('button', { name: '1 year' })).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => requested.at(-1)).toBe('?periods=12');
+    await expect.poll(() => requested.at(-1)).toBe('12');
   });
 
   test('ShouldRememberTheRange', async ({ page }) => {
     const requested = await withOverview(page);
     await page.goto('/insights');
     await page.getByTestId('insights-range').getByRole('button', { name: '3 months' }).click();
-    await expect.poll(() => requested).toContain('?periods=3');
+    await expect.poll(() => requested).toContain('3');
 
     await page.reload();
 
     await expect(page.getByTestId('insights-range').getByRole('button', { name: '3 months' })).toHaveAttribute('aria-pressed', 'true');
-    expect(requested.at(-1)).toBe('?periods=3');
+    expect(requested.at(-1)).toBe('3');
   });
 
   test('ShouldShowLoading', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { signedIn } from './support/auth';
 
-const upcomingRoute = '**/gateway/api/v2/dashboard/upcoming';
+const upcomingRoute = '**/gateway/api/v2/dashboard/upcoming*';
 const payRoute = '**/gateway/api/v2/cashflows/pay-cashflow';
 const clearRoute = '**/gateway/api/v2/cashflows/clear-cashflow';
 const cancelRoute = '**/gateway/api/v2/cashflows/cancel-cashflow';

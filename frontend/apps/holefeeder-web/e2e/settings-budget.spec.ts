@@ -4,7 +4,7 @@ import { signedIn } from './support/auth';
 type SettingsJson = { effectiveDate: string; intervalType: string; frequency: number };
 
 const withSettings = (page: Page, settings: SettingsJson) =>
-  page.route('**/gateway/api/v2/settings', (route) => route.fulfill({ json: settings }));
+  page.route('**/gateway/api/v2/settings*', (route) => route.fulfill({ json: settings }));
 
 const monthly: SettingsJson = { effectiveDate: '2026-09-01', intervalType: 'monthly', frequency: 1 };
 
@@ -31,7 +31,7 @@ test.describe('Settings budget', () => {
   });
 
   test('ShouldReportSettingsThatFailToLoad', async ({ page }) => {
-    await page.route('**/gateway/api/v2/settings', (route) => route.fulfill({ status: 500 }));
+    await page.route('**/gateway/api/v2/settings*', (route) => route.fulfill({ status: 500 }));
 
     await page.goto('/settings');
 
@@ -56,7 +56,7 @@ test.describe('Settings budget', () => {
   test('ShouldSaveTheBudgetSettings', async ({ page }) => {
     let saved: SettingsJson = monthly;
     const bodies: unknown[] = [];
-    await page.route('**/gateway/api/v2/settings', (route) => route.fulfill({ json: saved }));
+    await page.route('**/gateway/api/v2/settings*', (route) => route.fulfill({ json: saved }));
     await page.route('**/gateway/api/v2/settings/save-settings', async (route) => {
       bodies.push(route.request().postDataJSON());
       saved = { effectiveDate: '2026-09-07', intervalType: 'weekly', frequency: 2 };

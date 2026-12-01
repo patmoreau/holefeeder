@@ -126,7 +126,7 @@ test.describe('Settings cashflows', () => {
 
   test('ShouldOpenFromTheSettings', async ({ page }) => {
     await withCashflows(page);
-    await page.route('**/gateway/api/v2/settings', (route) =>
+    await page.route('**/gateway/api/v2/settings*', (route) =>
       route.fulfill({ json: { effectiveDate: '2026-09-01', intervalType: 'monthly', frequency: 1 } })
     );
     await page.goto('/settings');

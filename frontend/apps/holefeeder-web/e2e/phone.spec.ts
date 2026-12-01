@@ -26,7 +26,7 @@ const withDashboard = async (page: Page) => {
       },
     })
   );
-  await page.route('**/gateway/api/v2/dashboard/accounts', (route) =>
+  await page.route('**/gateway/api/v2/dashboard/accounts*', (route) =>
     route.fulfill({
       json: ['Chequing', 'Amex', 'Savings'].map((name) => ({
         id: crypto.randomUUID(),
@@ -41,7 +41,7 @@ const withDashboard = async (page: Page) => {
   await page.route('**/gateway/api/v2/dashboard/transactions', (route) =>
     route.fulfill({ json: [aFlow('Groceries at the market down the street')] })
   );
-  await page.route('**/gateway/api/v2/dashboard/upcoming', (route) => route.fulfill({ json: [aFlow('Rent for the downtown apartment')] }));
+  await page.route('**/gateway/api/v2/dashboard/upcoming*', (route) => route.fulfill({ json: [aFlow('Rent for the downtown apartment')] }));
 };
 
 test.describe('Phone', () => {
