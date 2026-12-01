@@ -5,12 +5,15 @@ using System.Net.Http.Json;
 using DrifterApps.Seeds.FluentScenario;
 
 using Holefeeder.Service.Dashboard.Core;
+using Holefeeder.Service.Shared.Api;
 using Holefeeder.Service.Shared.Core;
 using Holefeeder.Service.Support.Core;
 using Holefeeder.ServiceTests.Dashboard.TestKit;
 using Holefeeder.ServiceTests.TestKit;
 using Holefeeder.ServiceTests.TestKit.Api;
 using Holefeeder.ServiceTests.TestKit.Persistence;
+
+using Microsoft.AspNetCore.Mvc;
 
 namespace Holefeeder.ServiceTests.Dashboard.Api.GetDashboardSummary;
 
@@ -49,6 +52,14 @@ public class GetDashboardSummaryComponent(ServerForTest server, ITestOutputHelpe
             .And("the user spent last month and this month", TheUserSpentLastMonthAndThisMonth)
             .When("the user gets the dashboard summary for the last day of last month", GettingTheDashboardSummaryForTheLastDayOfLastMonth)
             .Then<HttpResponseMessage>("the summary covers last month", TheSummaryCoversLastMonth)
+            .PlayAsync();
+
+    [Fact]
+    public Task WhenTheDateIsNotAnIsoDate() =>
+        ScenarioRunner.Create("Getting the dashboard summary as of a date that is not an ISO date", _scenarioOutput)
+            .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
+            .When("the user gets the dashboard summary as of 11/30/2026", GettingTheDashboardSummaryAsOfANonIsoDate)
+            .Then<HttpResponseMessage>("the date is rejected", TheDateIsRejected)
             .PlayAsync();
 
     [Fact]
@@ -134,6 +145,20 @@ public class GetDashboardSummaryComponent(ServerForTest server, ITestOutputHelpe
         using var client = server.CreateClientFor(_user.IdentityObjectId);
         var asOfDate = CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         return await client.GetAsync(new Uri($"/api/v2/dashboard/summary?asOfDate={asOfDate}", UriKind.Relative));
+    }
+
+    private async Task<HttpResponseMessage> GettingTheDashboardSummaryAsOfANonIsoDate()
+    {
+        using var client = server.CreateClientFor(_user.IdentityObjectId);
+        return await client.GetAsync(new Uri("/api/v2/dashboard/summary?asOfDate=11/30/2026", UriKind.Relative));
+    }
+
+    private static async Task TheDateIsRejected(Ensure<HttpResponseMessage> response)
+    {
+        response.Should().BeValid();
+        response.Value.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Value.Content.ReadFromJsonAsync<ProblemDetails>();
+        problem!.Extensions["code"]!.ToString().Should().Be(IsoDateErrors.CodeAsOfDateInvalid);
     }
 
     private static async Task TheSummaryCoversLastMonth(Ensure<HttpResponseMessage> response)

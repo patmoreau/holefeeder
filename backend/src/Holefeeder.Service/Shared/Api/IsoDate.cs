@@ -16,8 +16,11 @@ internal static class IsoDateErrors
 {
     public const string CodeDateInvalid = "date-invalid";
     public const string CodeCashflowDateInvalid = "cashflow-date-invalid";
+    public const string CodeAsOfDateInvalid = "as-of-date-invalid";
 
     public static ResultError DateInvalid => new(CodeDateInvalid);
 
     public static ResultError CashflowDateInvalid => new(CodeCashflowDateInvalid);
+
+    public static ResultError AsOfDateInvalid => new(CodeAsOfDateInvalid);
 }

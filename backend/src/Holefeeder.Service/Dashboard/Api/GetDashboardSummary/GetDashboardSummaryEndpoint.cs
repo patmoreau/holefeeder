@@ -2,6 +2,8 @@ using Holefeeder.Service.Dashboard.Core.GetDashboardSummary;
 using Holefeeder.Service.Shared.Api;
 using Holefeeder.Service.Support.Core;
 
+using Microsoft.AspNetCore.Mvc;
+
 namespace Holefeeder.Service.Dashboard.Api.GetDashboardSummary;
 
 internal static class GetDashboardSummaryEndpoint
@@ -21,14 +23,19 @@ internal static class GetDashboardSummaryEndpoint
     }
 
     private static async Task<IResult> HandlerAsync(
-        DateOnly? asOfDate,
+        [FromQuery(Name = "asOfDate")] string? asOfDateRaw,
         UserContextAccessor userContextAccessor,
         TimeProvider timeProvider,
         GetDashboardSummaryUseCase useCase,
         CancellationToken cancellationToken)
     {
-        var today = asOfDate ?? DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
-        var request = new GetDashboardSummaryRequest(userContextAccessor.Current, today);
+        var today = AsOfDate.Resolve(asOfDateRaw, timeProvider);
+        if (today.IsFailure)
+        {
+            return ApiResult.ToProblem(today.Error);
+        }
+
+        var request = new GetDashboardSummaryRequest(userContextAccessor.Current, today.Value);
 
         var summaryResult = await useCase.HandleAsync(request, cancellationToken);
         if (summaryResult.IsFailure)
