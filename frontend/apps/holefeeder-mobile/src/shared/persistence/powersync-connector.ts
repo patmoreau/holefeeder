@@ -14,7 +14,7 @@ export const PowerSyncConnector = (authenticationState: AuthenticationState, con
     return {
       endpoint: config.powersyncConfig.url,
       token: token.token,
-      expiresAt: token.expiresAt ? new Date(token.expiresAt) : undefined,
+      expiresAt: token.expiresAt ? new Date(token.expiresAt * 1000) : undefined,
     };
   };
 
