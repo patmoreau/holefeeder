@@ -59,7 +59,7 @@ test.describe('Dashboard upcoming actions', () => {
   test('ShouldRefreshTheOtherSectionsAfterPaying', async ({ page }) => {
     const bodies = await capture(page, payRoute, 201, { id: crypto.randomUUID() });
     await withUpcomingUntilActedOn(page, bodies);
-    await page.route('**/gateway/api/v2/dashboard/summary', (route) =>
+    await page.route('**/gateway/api/v2/dashboard/summary*', (route) =>
       route.fulfill({
         json: {
           currentExpenses: bodies.length > 0 ? 1550 : 100,

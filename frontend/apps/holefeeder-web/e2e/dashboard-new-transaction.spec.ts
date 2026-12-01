@@ -83,7 +83,7 @@ test.describe('Dashboard new transaction', () => {
     await withOptions(page);
     const bodies = await capture(page, purchaseRoute, 201, { id: crypto.randomUUID() });
     let summaryCalls = 0;
-    await page.route('**/gateway/api/v2/dashboard/summary', (route) => {
+    await page.route('**/gateway/api/v2/dashboard/summary*', (route) => {
       summaryCalls += 1;
       return route.fallback();
     });

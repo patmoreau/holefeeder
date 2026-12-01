@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { signedIn } from './support/auth';
 
 const withSpending = (page: Page) =>
-  page.route('**/gateway/api/v2/dashboard/summary', (route) =>
+  page.route('**/gateway/api/v2/dashboard/summary*', (route) =>
     route.fulfill({
       json: {
         currentExpenses: 1847.63,

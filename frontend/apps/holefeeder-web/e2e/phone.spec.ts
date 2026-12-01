@@ -13,7 +13,7 @@ const aFlow = (title: string) => ({
 });
 
 const withDashboard = async (page: Page) => {
-  await page.route('**/gateway/api/v2/dashboard/summary', (route) =>
+  await page.route('**/gateway/api/v2/dashboard/summary*', (route) =>
     route.fulfill({
       json: {
         currentExpenses: 1847.63,

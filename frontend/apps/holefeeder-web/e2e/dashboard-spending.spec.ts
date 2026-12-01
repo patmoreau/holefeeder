@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { signedIn } from './support/auth';
 
-const summaryRoute = '**/gateway/api/v2/dashboard/summary';
+const summaryRoute = '**/gateway/api/v2/dashboard/summary*';
 
 const positive = 'rgb(46, 125, 50)';
 const negative = 'rgb(211, 47, 47)';
@@ -35,6 +35,25 @@ test.describe('Dashboard spending', () => {
     await expect(hero.getByText('Current Spending')).toBeVisible();
     await expect(page.getByTestId('dashboard-current-spending')).toHaveText('$1,847.63');
     expect(authorization).toBe('Bearer e2e-token');
+  });
+
+  test.describe('in the user time zone', () => {
+    test.use({ timezoneId: 'America/Toronto' });
+
+    test('ShouldAskForTheSummaryOfTheUserLocalDate', async ({ page }) => {
+      await signedIn(page);
+      await page.clock.setFixedTime(new Date('2026-11-30T21:00:00-05:00'));
+      let date: string | null = null;
+      await page.route(summaryRoute, async (route) => {
+        date = new URL(route.request().url()).searchParams.get('date');
+        await route.fulfill({ json: aSummary() });
+      });
+
+      await page.goto('/');
+
+      await expect(page.getByTestId('dashboard-current-spending')).toHaveText('$1,847.63');
+      expect(date).toBe('2026-11-30');
+    });
   });
 
   test('ShouldShowTrendBadgeBelowAverage', async ({ page }) => {
