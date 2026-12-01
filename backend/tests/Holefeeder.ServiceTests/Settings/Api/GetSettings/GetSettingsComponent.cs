@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -37,6 +38,14 @@ public class GetSettingsComponent(ServerForTest server, ITestOutputHelper testOu
             .PlayAsync();
 
     [Fact]
+    public Task WhenTheUserHasNoSettingsOnADateBehindTheServers() =>
+        ScenarioRunner.Create("Getting the settings of a user who never chose them, on a date behind the server's", _scenarioOutput)
+            .Given("a registered user", ARegisteredUser)
+            .When("the user gets the settings as of yesterday", GettingTheSettingsAsOfYesterday)
+            .Then<HttpResponseMessage>("monthly settings from yesterday are returned", MonthlySettingsFromYesterdayAreReturned)
+            .PlayAsync();
+
+    [Fact]
     public Task WhenAnotherUserHasSettings() =>
         ScenarioRunner.Create("Getting the settings while another user chose theirs", _scenarioOutput)
             .Given("a registered user", ARegisteredUser)
@@ -62,6 +71,21 @@ public class GetSettingsComponent(ServerForTest server, ITestOutputHelper testOu
     {
         using var client = server.CreateClientFor(_user.IdentityObjectId);
         return await client.GetAsync(new Uri("/api/v2/settings", UriKind.Relative));
+    }
+
+    private async Task<HttpResponseMessage> GettingTheSettingsAsOfYesterday()
+    {
+        using var client = server.CreateClientFor(_user.IdentityObjectId);
+        var asOfDate = Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return await client.GetAsync(new Uri($"/api/v2/settings?asOfDate={asOfDate}", UriKind.Relative));
+    }
+
+    private static async Task MonthlySettingsFromYesterdayAreReturned(Ensure<HttpResponseMessage> response)
+    {
+        response.Should().BeValid();
+        response.Value.StatusCode.Should().Be(HttpStatusCode.OK);
+        var settings = await response.Value.Content.ReadFromJsonAsync<SettingsJson>();
+        settings.Should().Be(new SettingsJson(Today.AddDays(-1), "monthly", 1));
     }
 
     private static async Task TheChosenSettingsAreReturned(Ensure<HttpResponseMessage> response)

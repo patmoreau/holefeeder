@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -36,6 +37,15 @@ public class GetUpcomingFlowsComponent(ServerForTest server, ITestOutputHelper t
             .PlayAsync();
 
     [Fact]
+    public Task WhenTheUserIsStillInThePreviousPeriod() =>
+        ScenarioRunner.Create("Getting the dashboard upcoming flows on a date behind the server's", _scenarioOutput)
+            .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
+            .And("the user has a cashflow due last month and one due this month", TheUserHasACashflowDueLastMonthAndOneDueThisMonth)
+            .When("the user gets the upcoming flows as of the last day of last month", GettingTheUpcomingFlowsAsOfTheLastDayOfLastMonth)
+            .Then<HttpResponseMessage>("only last month's flow is returned", OnlyLastMonthsFlowIsReturned)
+            .PlayAsync();
+
+    [Fact]
     public Task WhenTheUserIsNotRegistered() =>
         ScenarioRunner.Create("Getting the dashboard upcoming flows as a user who never registered", _scenarioOutput)
             .Given("an authenticated user who is not registered", AnUnregisteredUser)
@@ -64,6 +74,14 @@ public class GetUpcomingFlowsComponent(ServerForTest server, ITestOutputHelper t
         await budget.ACashflowAsync(utilities, Today, IntervalType.OneTime, 1, 12m, inactive: true, description: "Cancelled");
     }
 
+    private async Task TheUserHasACashflowDueLastMonthAndOneDueThisMonth()
+    {
+        var budget = new BudgetForTest(_user, server.Database);
+        var utilities = await budget.ACategoryAsync(CategoryType.Expense, name: "Utilities", color: "#34C759");
+        _phone = await budget.ACashflowAsync(utilities, CurrentMonth.AddDays(-1), IntervalType.OneTime, 1, 65m, tags: "phone");
+        await budget.ACashflowAsync(utilities, CurrentMonth, IntervalType.OneTime, 1, 88.4m, description: "This month");
+    }
+
     private async Task AnotherUserHasACashflow()
     {
         var budget = new BudgetForTest(await AUser().SavedInDbAsync(server.Database), server.Database);
@@ -75,6 +93,16 @@ public class GetUpcomingFlowsComponent(ServerForTest server, ITestOutputHelper t
         using var client = server.CreateClientFor(_user.IdentityObjectId);
         return await client.GetAsync(new Uri("/api/v2/dashboard/upcoming", UriKind.Relative));
     }
+
+    private async Task<HttpResponseMessage> GettingTheUpcomingFlowsAsOfTheLastDayOfLastMonth()
+    {
+        using var client = server.CreateClientFor(_user.IdentityObjectId);
+        var asOfDate = CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return await client.GetAsync(new Uri($"/api/v2/dashboard/upcoming?asOfDate={asOfDate}", UriKind.Relative));
+    }
+
+    private Task OnlyLastMonthsFlowIsReturned(Ensure<HttpResponseMessage> response) =>
+        TheFlowsAre(response, new FlowJson(_phone, CurrentMonth.AddDays(-1), "Utilities", null, "#34C759", ["phone"], 65m, "expense"));
 
     private Task TheFlowsDueThisPeriodAreReturned(Ensure<HttpResponseMessage> response) =>
         TheFlowsAre(response,

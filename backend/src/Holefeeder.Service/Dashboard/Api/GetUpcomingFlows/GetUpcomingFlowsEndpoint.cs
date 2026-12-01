@@ -4,6 +4,8 @@ using Holefeeder.Service.Dashboard.Core.GetUpcomingFlows;
 using Holefeeder.Service.Shared.Api;
 using Holefeeder.Service.Support.Core;
 
+using Microsoft.AspNetCore.Mvc;
+
 namespace Holefeeder.Service.Dashboard.Api.GetUpcomingFlows;
 
 internal static class GetUpcomingFlowsEndpoint
@@ -23,13 +25,19 @@ internal static class GetUpcomingFlowsEndpoint
     }
 
     private static async Task<IResult> HandlerAsync(
+        [FromQuery(Name = "asOfDate")] string? asOfDateRaw,
         UserContextAccessor userContextAccessor,
         TimeProvider timeProvider,
         GetUpcomingFlowsUseCase useCase,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
-        var request = new GetUpcomingFlowsRequest(userContextAccessor.Current, today);
+        var today = AsOfDate.Resolve(asOfDateRaw, timeProvider);
+        if (today.IsFailure)
+        {
+            return ApiResult.ToProblem(today.Error);
+        }
+
+        var request = new GetUpcomingFlowsRequest(userContextAccessor.Current, today.Value);
 
         var flowsResult = await useCase.HandleAsync(request, cancellationToken);
         if (flowsResult.IsFailure)

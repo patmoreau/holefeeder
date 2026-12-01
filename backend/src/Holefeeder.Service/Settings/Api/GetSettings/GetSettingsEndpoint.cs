@@ -4,6 +4,8 @@ using Holefeeder.Service.Settings.Core.GetSettings;
 using Holefeeder.Service.Shared.Api;
 using Holefeeder.Service.Support.Core;
 
+using Microsoft.AspNetCore.Mvc;
+
 namespace Holefeeder.Service.Settings.Api.GetSettings;
 
 internal static class GetSettingsEndpoint
@@ -23,14 +25,20 @@ internal static class GetSettingsEndpoint
     }
 
     private static async Task<IResult> HandlerAsync(
+        [FromQuery(Name = "asOfDate")] string? asOfDateRaw,
         UserContextAccessor userContextAccessor,
         TimeProvider timeProvider,
         GetSettingsUseCase useCase,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+        var today = AsOfDate.Resolve(asOfDateRaw, timeProvider);
+        if (today.IsFailure)
+        {
+            return ApiResult.ToProblem(today.Error);
+        }
 
-        var settingsResult = await useCase.HandleAsync(new GetSettingsRequest(userContextAccessor.Current, today), cancellationToken);
+
+        var settingsResult = await useCase.HandleAsync(new GetSettingsRequest(userContextAccessor.Current, today.Value), cancellationToken);
         if (settingsResult.IsFailure)
         {
             return ApiResult.ToProblem(settingsResult.Error);

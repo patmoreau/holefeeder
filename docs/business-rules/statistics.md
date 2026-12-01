@@ -74,8 +74,7 @@ net flow, for the dashboard header.
 
 **Rules:**
 
-- Today is the user's local date, sent by the client as `asOfDate` (`yyyy-MM-dd`); the
-  server's date when the client omits it. Only the client knows the user's time zone.
+- Today is the client's `asOfDate` (see [Settings — Concepts](settings.md#concepts)).
 - The current period is the one containing today, from the user's settings (effective
   date, interval type, frequency); monthly from today when the user has none.
 - Only **non-system** categories are included.

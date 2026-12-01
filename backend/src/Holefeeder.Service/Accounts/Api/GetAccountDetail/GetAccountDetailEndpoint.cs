@@ -4,6 +4,8 @@ using Holefeeder.Service.Accounts.Core.GetAccountDetail;
 using Holefeeder.Service.Shared.Api;
 using Holefeeder.Service.Support.Core;
 
+using Microsoft.AspNetCore.Mvc;
+
 namespace Holefeeder.Service.Accounts.Api.GetAccountDetail;
 
 internal static class GetAccountDetailEndpoint
@@ -26,13 +28,19 @@ internal static class GetAccountDetailEndpoint
 
     private static async Task<IResult> HandlerAsync(
         [AsParameters] GetAccountDetailRequestRaw rawRequest,
+        [FromQuery(Name = "asOfDate")] string? asOfDateRaw,
         UserContextAccessor userContextAccessor,
         TimeProvider timeProvider,
         GetAccountDetailUseCase useCase,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
-        var requestResult = GetAccountDetailRequestRaw.ToGetAccountDetailRequest(rawRequest, userContextAccessor.Current, today);
+        var today = AsOfDate.Resolve(asOfDateRaw, timeProvider);
+        if (today.IsFailure)
+        {
+            return ApiResult.ToProblem(today.Error);
+        }
+
+        var requestResult = GetAccountDetailRequestRaw.ToGetAccountDetailRequest(rawRequest, userContextAccessor.Current, today.Value);
         if (requestResult.IsFailure)
         {
             return ApiResult.ToProblem(requestResult.Error);

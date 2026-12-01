@@ -3,6 +3,8 @@ using Holefeeder.Service.Insights.Core.GetSpending;
 using Holefeeder.Service.Shared.Api;
 using Holefeeder.Service.Support.Core;
 
+using Microsoft.AspNetCore.Mvc;
+
 namespace Holefeeder.Service.Insights.Api.GetSpending;
 
 internal static class GetSpendingEndpoint
@@ -22,13 +24,19 @@ internal static class GetSpendingEndpoint
     }
 
     private static async Task<IResult> HandlerAsync(
+        [FromQuery(Name = "asOfDate")] string? asOfDateRaw,
         UserContextAccessor userContextAccessor,
         TimeProvider timeProvider,
         GetSpendingUseCase useCase,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
-        var request = new GetSpendingRequest(userContextAccessor.Current, today);
+        var today = AsOfDate.Resolve(asOfDateRaw, timeProvider);
+        if (today.IsFailure)
+        {
+            return ApiResult.ToProblem(today.Error);
+        }
+
+        var request = new GetSpendingRequest(userContextAccessor.Current, today.Value);
 
         var spendingResult = await useCase.HandleAsync(request, cancellationToken);
         return spendingResult.IsFailure

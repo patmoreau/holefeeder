@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -35,6 +36,15 @@ public class GetDashboardAccountsComponent(ServerForTest server, ITestOutputHelp
             .And("another user has an account", AnotherUserHasAnAccount)
             .When("the user gets the dashboard accounts", GettingTheDashboardAccounts)
             .Then<HttpResponseMessage>("each account shows its balance and projection", EachAccountShowsItsBalanceAndProjection)
+            .PlayAsync();
+
+    [Fact]
+    public Task WhenTheUserIsStillInThePreviousPeriod() =>
+        ScenarioRunner.Create("Getting the dashboard accounts on a date behind the server's", _scenarioOutput)
+            .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
+            .And("the user has a chequing account and a credit card", TheUserHasAChequingAccountAndACreditCard)
+            .When("the user gets the dashboard accounts as of the last day of last month", GettingTheDashboardAccountsAsOfTheLastDayOfLastMonth)
+            .Then<HttpResponseMessage>("this month's cashflow is left out of the projection", ThisMonthsCashflowIsLeftOutOfTheProjection)
             .PlayAsync();
 
     [Fact]
@@ -79,6 +89,18 @@ public class GetDashboardAccountsComponent(ServerForTest server, ITestOutputHelp
         using var client = server.CreateClientFor(_user.IdentityObjectId);
         return await client.GetAsync(new Uri("/api/v2/dashboard/accounts", UriKind.Relative));
     }
+
+    private async Task<HttpResponseMessage> GettingTheDashboardAccountsAsOfTheLastDayOfLastMonth()
+    {
+        using var client = server.CreateClientFor(_user.IdentityObjectId);
+        var asOfDate = CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return await client.GetAsync(new Uri($"/api/v2/dashboard/accounts?asOfDate={asOfDate}", UriKind.Relative));
+    }
+
+    private Task ThisMonthsCashflowIsLeftOutOfTheProjection(Ensure<HttpResponseMessage> response) =>
+        TheAccountsAre(response,
+            new AccountJson(_chequing, "Chequing", "availableBalance", 1986.41m, 1986.41m, CurrentMonth),
+            new AccountJson(_amex, "Amex", "amountDue", -123.45m, -123.45m, CurrentMonth));
 
     private Task EachAccountShowsItsBalanceAndProjection(Ensure<HttpResponseMessage> response) =>
         TheAccountsAre(response,

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -30,6 +31,14 @@ public class GetSpendingComponent(ServerForTest server, ITestOutputHelper testOu
             .And("the user spent on groceries last month and this month", TheUserSpentOnGroceriesLastMonthAndThisMonth)
             .When("the user gets the spending insights", GettingTheSpendingInsights)
             .Then<HttpResponseMessage>("this period's spending is broken down", ThisPeriodsSpendingIsBrokenDown)
+            .PlayAsync();
+
+    [Fact]
+    public Task WhenTheUserIsStillInThePreviousPeriod() =>
+        ScenarioRunner.Create("Getting the spending insights on a date behind the server's", _scenarioOutput)
+            .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
+            .When("the user gets the spending insights as of the last day of last month", GettingTheSpendingInsightsAsOfTheLastDayOfLastMonth)
+            .Then<HttpResponseMessage>("the breakdown covers last month", TheBreakdownCoversLastMonth)
             .PlayAsync();
 
     [Fact]
@@ -83,6 +92,21 @@ public class GetSpendingComponent(ServerForTest server, ITestOutputHelper testOu
 
     private static Task AnEmptyBreakdownIsReturned(Ensure<HttpResponseMessage> response) =>
         TheBreakdownIs(response, new BreakdownJson(ThisMonth(), 0m, 0m, 0m, 0m, [], []));
+
+    private async Task<HttpResponseMessage> GettingTheSpendingInsightsAsOfTheLastDayOfLastMonth()
+    {
+        using var client = server.CreateClientFor(_user.IdentityObjectId);
+        var asOfDate = CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return await client.GetAsync(new Uri($"/api/v2/insights/spending?asOfDate={asOfDate}", UriKind.Relative));
+    }
+
+    private static async Task TheBreakdownCoversLastMonth(Ensure<HttpResponseMessage> response)
+    {
+        response.Should().BeValid();
+        response.Value.StatusCode.Should().Be(HttpStatusCode.OK);
+        var breakdown = await response.Value.Content.ReadFromJsonAsync<BreakdownJson>();
+        breakdown!.Period.Should().Be(new PeriodJson(CurrentMonth.AddMonths(-1), CurrentMonth.AddDays(-1)));
+    }
 
     private static PeriodJson ThisMonth() => new(CurrentMonth, CurrentMonth.AddMonths(1).AddDays(-1));
 

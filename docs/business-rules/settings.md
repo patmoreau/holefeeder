@@ -12,6 +12,12 @@ A user's settings define their **budget period**: an effective (anchor) date, an
 type and a frequency. Periods step from the effective date by `frequency` intervals, and
 the current period is the one containing today (see [statistics.md](statistics.md)).
 
+**Today** is the user's local date. Only the client knows the user's time zone, so every
+API read that depends on today (dashboard, insights, account detail, settings) takes it
+as `asOfDate` (`yyyy-MM-dd`), falling back to the server's date when it is omitted; any
+other value is rejected with `as-of-date-invalid`. The mobile app reads its local
+database and uses the device's date directly.
+
 Settings are kept in the store item with code `settings`, whose data is
 `{"effectiveDate":"YYYY-MM-DD","intervalType":"monthly","frequency":1}` (interval type in
 camelCase). The mobile app writes that store item directly; the web app goes through

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -28,6 +29,15 @@ public class GetOverviewComponent(ServerForTest server, ITestOutputHelper testOu
             .And("the user earned and spent over the last three months", TheUserEarnedAndSpentOverTheLastThreeMonths)
             .When("the user gets the overview of three periods", () => GettingTheOverview("?periods=3"))
             .Then<HttpResponseMessage>("the period's net and the last three periods are returned", TheNetAndTheLastThreePeriodsAreReturned)
+            .PlayAsync();
+
+    [Fact]
+    public Task WhenTheUserIsStillInThePreviousPeriod() =>
+        ScenarioRunner.Create("Getting the insights overview on a date behind the server's", _scenarioOutput)
+            .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
+            .When("the user gets the overview as of the last day of last month",
+                () => GettingTheOverview($"?periods=3&asOfDate={CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}"))
+            .Then<HttpResponseMessage>("the overview covers last month", TheOverviewCoversLastMonth)
             .PlayAsync();
 
     [Fact]
@@ -83,6 +93,14 @@ public class GetOverviewComponent(ServerForTest server, ITestOutputHelper testOu
                 4000m, 3422.22m, 577.78m, new RangeJson("month", 3),
                 [new RangeOptionJson(3, new RangeJson("month", 3)), new RangeOptionJson(6, new RangeJson("month", 6)), new RangeOptionJson(12, new RangeJson("year", 1))]),
             options => options.WithStrictOrdering());
+    }
+
+    private static async Task TheOverviewCoversLastMonth(Ensure<HttpResponseMessage> response)
+    {
+        response.Should().BeValid();
+        response.Value.StatusCode.Should().Be(HttpStatusCode.OK);
+        var overview = await response.Value.Content.ReadFromJsonAsync<OverviewJson>();
+        overview!.Period.Should().Be(MonthOf(CurrentMonth.AddMonths(-1)));
     }
 
     private static void TheRequestIsRejected(Ensure<HttpResponseMessage> response)

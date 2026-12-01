@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -33,6 +34,15 @@ public class GetAccountDetailComponent(ServerForTest server, ITestOutputHelper t
             .And("the user has a credit card with an upcoming payment", TheUserHasACreditCardWithAnUpcomingPayment)
             .When("the user gets the detail of the credit card", () => GettingTheAccountDetail(_amex))
             .Then<HttpResponseMessage>("the account shows its balance, upcoming and projection", TheAccountShowsItsBalanceUpcomingAndProjection)
+            .PlayAsync();
+
+    [Fact]
+    public Task WhenTheUserIsStillInThePreviousPeriod() =>
+        ScenarioRunner.Create("Getting the detail of an account on a date behind the server's", _scenarioOutput)
+            .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
+            .And("the user has a credit card with an upcoming payment", TheUserHasACreditCardWithAnUpcomingPayment)
+            .When("the user gets the detail of the credit card as of the last day of last month", GettingTheCreditCardDetailAsOfTheLastDayOfLastMonth)
+            .Then<HttpResponseMessage>("this month's payment is left out of the projection", ThisMonthsPaymentIsLeftOutOfTheProjection)
             .PlayAsync();
 
     [Fact]
@@ -89,6 +99,23 @@ public class GetAccountDetailComponent(ServerForTest server, ITestOutputHelper t
         account.Should().Be(new AccountDetailJson(
             _amex, "Amex", "CreditCard", "Travel card", 0m, OpenDate, Favorite: true, Inactive: false,
             "amountDue", -123.45m, -66.67m, -190.12m, CurrentMonth));
+    }
+
+    private async Task<HttpResponseMessage> GettingTheCreditCardDetailAsOfTheLastDayOfLastMonth()
+    {
+        using var client = server.CreateClientFor(_user.IdentityObjectId);
+        var asOfDate = CurrentMonth.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return await client.GetAsync(new Uri($"/api/v2/accounts/{_amex}/detail?asOfDate={asOfDate}", UriKind.Relative));
+    }
+
+    private async Task ThisMonthsPaymentIsLeftOutOfTheProjection(Ensure<HttpResponseMessage> response)
+    {
+        response.Should().BeValid();
+        response.Value.StatusCode.Should().Be(HttpStatusCode.OK);
+        var account = await response.Value.Content.ReadFromJsonAsync<AccountDetailJson>();
+        account.Should().Be(new AccountDetailJson(
+            _amex, "Amex", "CreditCard", "Travel card", 0m, OpenDate, Favorite: true, Inactive: false,
+            "amountDue", -123.45m, 0m, -123.45m, CurrentMonth));
     }
 
     private static async Task TheAccountIsNotFound(Ensure<HttpResponseMessage> response)

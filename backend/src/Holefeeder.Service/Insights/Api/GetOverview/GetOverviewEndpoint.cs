@@ -2,6 +2,8 @@ using Holefeeder.Service.Insights.Core.GetOverview;
 using Holefeeder.Service.Shared.Api;
 using Holefeeder.Service.Support.Core;
 
+using Microsoft.AspNetCore.Mvc;
+
 namespace Holefeeder.Service.Insights.Api.GetOverview;
 
 internal static class GetOverviewEndpoint
@@ -23,13 +25,19 @@ internal static class GetOverviewEndpoint
 
     private static async Task<IResult> HandlerAsync(
         [AsParameters] GetOverviewRequestRaw rawRequest,
+        [FromQuery(Name = "asOfDate")] string? asOfDateRaw,
         UserContextAccessor userContextAccessor,
         TimeProvider timeProvider,
         GetOverviewUseCase useCase,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
-        var requestResult = GetOverviewRequestRaw.ToGetOverviewRequest(rawRequest, userContextAccessor.Current, today);
+        var today = AsOfDate.Resolve(asOfDateRaw, timeProvider);
+        if (today.IsFailure)
+        {
+            return ApiResult.ToProblem(today.Error);
+        }
+
+        var requestResult = GetOverviewRequestRaw.ToGetOverviewRequest(rawRequest, userContextAccessor.Current, today.Value);
         if (requestResult.IsFailure)
         {
             return ApiResult.ToProblem(requestResult.Error);
