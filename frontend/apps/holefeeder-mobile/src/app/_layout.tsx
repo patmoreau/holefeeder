@@ -97,7 +97,7 @@ const RootLayout = () => {
                 <AuthProvider config={config.value.authConfig} storage={appStorage}>
                   <PowerSyncAuthProvider database={database} config={config.value}>
                     <RepositoryProvider database={database}>
-                      <RegistrationProvider apiConfig={config.value.apiConfig}>
+                      <RegistrationProvider apiConfig={config.value.apiConfig} storage={appStorage}>
                         <HolefeederContent />
                       </RegistrationProvider>
                     </RepositoryProvider>

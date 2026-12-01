@@ -216,6 +216,11 @@ failures apart with `isSessionRevoked`:
 - Anything else (no network, Auth0 down): the remembered user stays signed in, and the
   next `getToken` renews the session.
 
+The registration gate works offline the same way: `useRegistrationStatus` remembers
+the last user the server confirmed as registered (`registration_registered_user`) and
+reports them registered while the server is unreachable or failing. Only a 404 forgets
+them. "Not registered" is never remembered, so onboarding always asks the server.
+
 `getToken` asks for a token valid at least 60 seconds. Sign-out ends the Auth0 session
 first and clears the local database only after; when ending the session fails, it still
 signs out on the device.

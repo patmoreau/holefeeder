@@ -3,10 +3,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ApiConfig } from '@/shared/api/api-config';
 import { usersApi } from '@/shared/api/users-api';
 import { useAuth } from '@/shared/auth/core/use-auth';
+import { AppStorage } from '@/shared/persistence/app-storage';
 import { CheckRegistrationUseCase } from '@/user-registration/core/check-registration/check-registration-use-case';
-import { RegistrationStatus } from '@/user-registration/core/registration-status';
+import { RegistrationStatus, RegistrationStatuses } from '@/user-registration/core/registration-status';
 
 const logger = Logger.create('use-registration-status');
+
+const REGISTERED_USER_KEY = 'registration_registered_user';
 
 export type RegistrationState = {
   status: AsyncResult<RegistrationStatus>;
@@ -20,7 +23,7 @@ type CheckedStatus = {
   result: AsyncResult<RegistrationStatus>;
 };
 
-export const useRegistrationStatus = (apiConfig: ApiConfig): RegistrationState => {
+export const useRegistrationStatus = (apiConfig: ApiConfig, storage: AppStorage): RegistrationState => {
   const authenticationState = useAuth();
   const userId = authenticationState.user?.sub;
 
@@ -49,6 +52,10 @@ export const useRegistrationStatus = (apiConfig: ApiConfig): RegistrationState =
       }
       if (result.isFailure) {
         logger.error('Could not determine registration status', result.errors);
+      } else if (result.value === RegistrationStatuses.registered) {
+        storage.setString(REGISTERED_USER_KEY, userId);
+      } else {
+        storage.remove(REGISTERED_USER_KEY);
       }
       setChecked({ userId: userId, attempt: attempt, apiConfig: apiConfig, result: result });
     });
@@ -56,12 +63,14 @@ export const useRegistrationStatus = (apiConfig: ApiConfig): RegistrationState =
     return () => {
       cancelled = true;
     };
-  }, [apiConfig, attempt, userId]);
+  }, [apiConfig, attempt, storage, userId]);
 
   const recheck = () => setAttempt((previous) => previous + 1);
 
-  const status =
+  const current =
     checked && checked.userId === userId && checked.attempt === attempt && checked.apiConfig === apiConfig ? checked.result : Result.loading();
+  const remembered = !!userId && storage.getString(REGISTERED_USER_KEY) === userId;
+  const status = remembered && !current.isSuccess ? Result.success(RegistrationStatuses.registered) : current;
 
   return {
     status: status,
