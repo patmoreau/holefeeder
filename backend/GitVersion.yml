@@ -1,8 +1,10 @@
-mode: ContinuousDelivery
-assembly-versioning-scheme: MajorMinorPatch
-branches:
-  pull-request:
-    label: beta
-ignore:
-  sha: []
-  commits-before: 2021-03-01T00:00:00
+calculation:
+  branches:
+    pull-request:
+      label: beta
+  ignore:
+    commits-before: "2021-03-01T00:00:00"
+    sha: []
+  mode: ContinuousDelivery
+output:
+  assembly-versioning-scheme: MajorMinorPatch
