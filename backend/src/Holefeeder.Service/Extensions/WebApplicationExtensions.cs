@@ -11,6 +11,8 @@ internal static class WebApplicationExtensions
     private const string StartupPath = "/health/startup";
     private const string HealthPath = "/healthz";
 
+    internal static readonly string[] HealthPaths = [ReadyPath, StartupPath, HealthPath];
+
     internal static WebApplication UseHealthChecks(this WebApplication app)
     {
         app.UseHealthChecks(ReadyPath);

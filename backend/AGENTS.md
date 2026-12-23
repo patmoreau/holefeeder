@@ -192,6 +192,7 @@ The Dockerfile only builds the published image.
 | DB migrations | DbUp |
 | Authentication | Auth0 via JWT + `Microsoft.Identity.Web` |
 | Logging | Serilog → stdout (compact JSON; Loki/Grafana in prod) |
+| Tracing | OpenTelemetry, only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (Tempo/Grafana in prod); only requests start traces, health checks do not |
 | Background jobs | Hangfire (PostgreSQL storage) |
 | Frontend | React + MUI in `frontend/apps/holefeeder-web`, served by nginx from its own image |
 | Testing | xUnit v3 + AwesomeAssertions + FluentScenario, Testcontainers PostgreSQL; no mocking library |

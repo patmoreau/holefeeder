@@ -53,6 +53,7 @@ builder.Services
 
 builder.Services.AddHangfireServices(DatabaseConnection.StringFrom);
 builder.Services.AddHealthChecks(builder.Configuration);
+builder.Services.AddTracing(builder.Configuration);
 
 builder.Services
     .AddSingleton(provider => NpgsqlDataSource.Create(DatabaseConnection.StringFrom(provider)))

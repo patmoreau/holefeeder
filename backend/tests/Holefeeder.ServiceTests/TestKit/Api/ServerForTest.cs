@@ -17,6 +17,8 @@ using Microsoft.IdentityModel.Tokens;
 
 using Npgsql;
 
+using OpenTelemetry.Trace;
+
 namespace Holefeeder.ServiceTests.TestKit.Api;
 
 public sealed class ServerForTest : WebApplicationFactory<Service.Api>, IAsyncLifetime
@@ -27,6 +29,9 @@ public sealed class ServerForTest : WebApplicationFactory<Service.Api>, IAsyncLi
     private const string Audience = "https://holefeeder-api.drifterapps.app";
     private const string UserScopes = "read:user write:user";
     private const string UnreachableConnectionString = "Host=127.0.0.1;Port=1;Username=nobody;Database=nothing;Timeout=1";
+
+    private const string TraceStoreKey = "OTEL_EXPORTER_OTLP_ENDPOINT";
+    private const string UnreachableTraceStore = "http://127.0.0.1:1";
 
     private readonly RSA _signingAlgorithm = RSA.Create(2048);
     private readonly RsaSecurityKey _signingKey;
@@ -60,6 +65,22 @@ public sealed class ServerForTest : WebApplicationFactory<Service.Api>, IAsyncLi
             new AuthenticationHeaderValue("Bearer", CreateAccessToken(identityObjectId, UserScopes));
         return client;
     }
+
+    internal HttpClient CreateTracedClientFor(IdentityObjectId identityObjectId, TracesForTest traces)
+    {
+        var client = WithTracing(traces).CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", CreateAccessToken(identityObjectId.Value, UserScopes));
+        return client;
+    }
+
+    internal WebApplicationFactory<Service.Api> WithTracing(TracesForTest traces) =>
+        WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting(TraceStoreKey, UnreachableTraceStore);
+            builder.ConfigureTestServices(services =>
+                services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(traces)));
+        });
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
