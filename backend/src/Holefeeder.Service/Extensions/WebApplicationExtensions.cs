@@ -7,11 +7,15 @@ namespace Holefeeder.Service.Extensions;
 [ExcludeFromCodeCoverage]
 internal static class WebApplicationExtensions
 {
+    private const string ReadyPath = "/ready";
+    private const string StartupPath = "/health/startup";
+    private const string HealthPath = "/healthz";
+
     internal static WebApplication UseHealthChecks(this WebApplication app)
     {
-        app.UseHealthChecks("/ready");
-        app.UseHealthChecks("/health/startup");
-        app.MapHealthChecks("/healthz",
+        app.UseHealthChecks(ReadyPath);
+        app.UseHealthChecks(StartupPath);
+        app.MapHealthChecks(HealthPath,
             new HealthCheckOptions
             {
                 Predicate = _ => true,
