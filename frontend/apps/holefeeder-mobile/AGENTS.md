@@ -299,8 +299,8 @@ props must declare `testID?: string` and forward it on every return branch. Comp
 ## Platform Workarounds
 
 Each entry below works around a bug in iOS, SwiftUI or `@expo/ui`, not in the app. Last
-checked against the release notes of `@expo/ui` 58.0.30, `expo-router` 58.0.33 and
-`expo` 58.1.0: none of them is fixed upstream. On every Expo bump, read the release notes
+checked against the release notes of `@expo/ui` 58.2.1, `expo-router` 58.1.2 and
+`expo` 58.1.5: none of them is fixed upstream. On every Expo bump, read the release notes
 for these entries, and remove a workaround only after the bug stops reproducing on a device.
 
 - **SwiftUI focus stops working after the first form.** On iOS 27, `@FocusState` stops
