@@ -2,6 +2,8 @@ using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Security.Cryptography;
 
+using Hangfire;
+
 using Holefeeder.Service.Support.Core;
 using Holefeeder.ServiceTests.TestKit.Persistence;
 
@@ -11,6 +13,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
@@ -79,8 +82,20 @@ public sealed class ServerForTest : WebApplicationFactory<Service.Api>, IAsyncLi
         {
             builder.UseSetting(TraceStoreKey, UnreachableTraceStore);
             builder.ConfigureTestServices(services =>
-                services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(traces)));
+            {
+                RemoveJobServer(services);
+                services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(traces));
+            });
         });
+
+    private static void RemoveJobServer(IServiceCollection services)
+    {
+        var jobServers = services
+            .Where(service => service.ServiceType == typeof(IHostedService)
+                && service.ImplementationFactory?.Method.ReturnType == typeof(BackgroundJobServerHostedService))
+            .ToList();
+        jobServers.ForEach(jobServer => services.Remove(jobServer));
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
