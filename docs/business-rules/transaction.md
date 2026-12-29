@@ -1,7 +1,7 @@
 ---
 path: docs/business-rules/transaction.md
 domain: transaction
-last-reviewed: 2026-11
+last-reviewed: 2026-12
 ---
 
 # Transaction Rules
@@ -154,6 +154,35 @@ the user to create one instead.
 **Tag suggestions** list every tag the user has used, most relevant first: tags used with the
 chosen category come first, by how often they were used with it, then the others by how
 often they were used overall, then alphabetically. Tags already picked are not suggested.
+
+---
+
+## Pending Payments
+
+On an iPhone, each Apple Pay tap can be captured as a pending payment. It becomes a
+transaction only when the user approves it.
+
+- A pending payment holds the date, the amount, the merchant and the card
+- **Date** — the local day of the tap
+- **Amount** — in dollars; an amount in another currency, of zero, or that cannot be read
+  is left missing and never guessed
+- Pending payments never count in balances, budgets, statistics or widgets
+- They stay on the phone that captured them, are kept apart for each user, and survive a
+  sign-out
+- The same tap delivered twice is one pending payment
+- A declined payment can be captured too; the user discards it
+
+**Approving** opens the new transaction form, prefilled:
+
+- Date and amount come from the payment, and the merchant becomes the description
+- The account is the one last used for that card, and the category the one last used for
+  that merchant, when they can still be used; otherwise the form's usual defaults apply
+- A missing amount must be entered before saving
+- Saving records the transaction, remembers the account and the category, and removes the
+  pending payment. Saved as an income or a transfer, it remembers no category
+- When the transaction cannot be saved, the payment stays pending
+
+**Discarding** removes the pending payment, after a confirmation, and records nothing.
 
 ---
 

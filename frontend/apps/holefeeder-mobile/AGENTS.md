@@ -62,6 +62,7 @@ src/[feature]/            ← Feature modules (e.g. accounts/, flows/, settings/
   core/         ← Entities, value objects, repository interfaces, use cases (not all features have this)
   persistence/  ← PowerSync implementations of repository interfaces (not all features have this)
   notifications/ ← expo-notifications implementations of core ports (flows/: the badge scheduler)
+  events/       ← Consumers of events from outside the app (flows/: payments captured by Shortcuts)
   widgets/      ← expo-widgets home screen widgets and their core port adapters (dashboard/: the bills due and spending widgets)
   presentation/ ← Feature-specific UI and presentation hooks
 src/shared/               ← Cross-cutting shared modules
@@ -76,6 +77,7 @@ src/shared/               ← Cross-cutting shared modules
   presentation/ ← Shared global UI components
   repositories/ ← Shared repository providers and contexts
   theme/        ← Design system styling and tokens
+app-intents/              ← Swift App Intents compiled into the app target, and their translations
 src/app/                  ← expo-router route files only
 src/config/config.ts      ← All env-var config (never read process.env directly elsewhere)
 src/i18n/                 ← i18next setup over the shared en-CA and fr-CA locales
@@ -250,6 +252,33 @@ This is an authentication bypass and must never ship. Two guards, both required:
 1. `app.config.ts` sets `EXPO_PUBLIC_E2E` to `undefined` whenever `APP_ENV=production`, so a
    production build cannot carry the flag regardless of what any env file contains.
 2. `E2eConfig.isEnabled()` accepts only the exact string `'true'`.
+
+### E2E payments
+
+Real Apple Pay taps cannot be automated. When `E2eConfig.isEnabled()`, `E2ePaymentLink`
+captures a payment from `holefeeder://?e2e-payment=<amount>&merchant=<name>&card=<name>`.
+The two guards above keep it out of production builds.
+
+## Captured payments (Apple Pay)
+
+A personal automation in Shortcuts runs the `LogPaymentIntent` action
+(`app-intents/LogPaymentIntent.swift`) on each tap. The action queues the payment through
+`expo-app-intents` without opening the app, and posts a notification.
+`PaymentCapturedListener` (`src/flows/events/payment-captured/`), mounted in the `(app)`
+layout, turns the queue into pending payments and opens the form when the notification is
+tapped.
+
+- App Intents only work when compiled into the app target, hence `app-intents/` and
+  `experiments.inlineModules` in `app.config.ts`. Import with `internal import
+  ExpoAppIntents`: the generated code imports it that way and Swift rejects a mix.
+- Renaming the action or its parameters breaks the automation users have set up.
+- Pending payments live in `AppStorage`, not in PowerSync, because sign-out clears the
+  PowerSync tables. Keys include the user id.
+- `expo-app-intents` is an alpha, pinned to an exact version. Check its changelog on every
+  bump.
+
+The rules are in `docs/business-rules/transaction.md`, and the decisions in
+`docs/plans/apple-pay-capture.md`.
 
 ## Path Aliases
 
