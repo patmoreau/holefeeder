@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 import { HomeScreenWidgets } from '@/dashboard/presentation/HomeScreenWidgets';
 import { E2ePaymentLink } from '@/flows/events/payment-captured/E2ePaymentLink';
+import { PaymentCapturedListener } from '@/flows/events/payment-captured/PaymentCapturedListener';
 import { BillsDueBadgeScheduler } from '@/flows/presentation/bills-due-badge/BillsDueBadgeScheduler';
 import { tk } from '@/i18n/translations';
 import { E2eConfig } from '@/shared/auth/core/e2e-config';
@@ -19,6 +20,7 @@ const AppLayout = () => {
   return (
     <>
       <BillsDueBadgeScheduler />
+      <PaymentCapturedListener />
       {E2eConfig.isEnabled() && <E2ePaymentLink />}
       {Platform.OS === 'ios' && <HomeScreenWidgets />}
       <Stack>

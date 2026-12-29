@@ -177,6 +177,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       'expo-status-bar',
+      'expo-app-intents',
       'expo-build-properties',
       [
         'expo-image',
@@ -283,6 +284,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     experiments: {
       typedRoutes: true,
       reactCompiler: true,
+      inlineModules: {
+        watchedDirectories: ['app-intents'],
+      },
     },
   };
   return withQuickActionsSceneDelegate(withUniqueGroupFileReferences(withDevLauncherBuildPhaseFix(appConfig)));

@@ -41,6 +41,7 @@
     "date-fns": "catalog:",
     "dotenv": "18.0.10",
     "expo": "58.1.5",
+    "expo-app-intents": "0.5.24",
     "expo-build-properties": "58.0.12",
     "expo-constants": "58.0.16",
     "expo-crypto": "58.0.9",
