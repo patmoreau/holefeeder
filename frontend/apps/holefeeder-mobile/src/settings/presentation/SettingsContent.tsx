@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Platform } from 'react-native';
 import { AboutSection } from '@/settings/presentation/AboutSection';
+import { ApplePaySection } from '@/settings/presentation/ApplePaySection';
 import { DisplaySection } from '@/settings/presentation/DisplaySection';
 import { HolefeederSection } from '@/settings/presentation/HolefeederSection';
 import { LogoutSection } from '@/settings/presentation/LogoutSection';
@@ -19,6 +21,7 @@ export const SettingsContent = () => {
         <HolefeederSection />
         <DisplaySection />
         <NotificationsSection />
+        {Platform.OS === 'ios' && <ApplePaySection />}
         {__DEV__ && <TestSection show={show} setShow={setShow} />}
         <SyncSection />
         <AboutSection />

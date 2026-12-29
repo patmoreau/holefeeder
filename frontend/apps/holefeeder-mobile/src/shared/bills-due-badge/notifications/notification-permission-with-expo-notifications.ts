@@ -10,10 +10,24 @@ import {
 
 const logger = Logger.create('NotificationPermissionWithExpoNotifications');
 
-const toStatus = (response: Notifications.NotificationPermissionsStatus): NotificationPermissionStatus => {
+export type NotificationKind = 'badge' | 'alert';
+
+const REQUESTS: Record<NotificationKind, Notifications.IosNotificationPermissionsRequest> = {
+  badge: { allowAlert: false, allowBadge: true, allowSound: false },
+  alert: { allowAlert: true, allowBadge: true, allowSound: true },
+};
+
+const isAllowed = (kind: NotificationKind, response: Notifications.NotificationPermissionsStatus): boolean =>
+  (kind === 'badge' ? response.ios?.allowsBadge : response.ios?.allowsAlert) !== false;
+
+const toStatus = (
+  kind: NotificationKind,
+  response: Notifications.NotificationPermissionsStatus,
+  whenTurnedOff: NotificationPermissionStatus
+): NotificationPermissionStatus => {
   if (response.status === 'undetermined') return NotificationPermissionStatuses.undetermined;
-  if (response.status === 'granted' && response.ios?.allowsBadge !== false) return NotificationPermissionStatuses.granted;
-  return NotificationPermissionStatuses.denied;
+  if (response.status !== 'granted') return NotificationPermissionStatuses.denied;
+  return isAllowed(kind, response) ? NotificationPermissionStatuses.granted : whenTurnedOff;
 };
 
 const attempt = async <T>(error: string, action: () => Promise<T>): Promise<Result<T>> => {
@@ -27,13 +41,19 @@ const attempt = async <T>(error: string, action: () => Promise<T>): Promise<Resu
   }
 };
 
-export const NotificationPermissionWithExpoNotifications = (): NotificationPermission => {
+export const NotificationPermissionWithExpoNotifications = (kind: NotificationKind = 'badge'): NotificationPermission => {
   const status = async (): Promise<Result<NotificationPermissionStatus>> =>
-    attempt(NotificationPermissionErrors.checkFailed, async () => toStatus(await Notifications.getPermissionsAsync()));
+    attempt(NotificationPermissionErrors.checkFailed, async () =>
+      toStatus(
+        kind,
+        await Notifications.getPermissionsAsync(),
+        kind === 'alert' ? NotificationPermissionStatuses.undetermined : NotificationPermissionStatuses.denied
+      )
+    );
 
   const request = async (): Promise<Result<NotificationPermissionStatus>> =>
     attempt(NotificationPermissionErrors.requestFailed, async () =>
-      toStatus(await Notifications.requestPermissionsAsync({ ios: { allowAlert: false, allowBadge: true, allowSound: false } }))
+      toStatus(kind, await Notifications.requestPermissionsAsync({ ios: REQUESTS[kind] }), NotificationPermissionStatuses.denied)
     );
 
   const openSettings = async (): Promise<Result<void>> =>

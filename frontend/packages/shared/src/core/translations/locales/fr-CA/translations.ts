@@ -517,6 +517,31 @@ export const fr: TranslationStructure = {
     deleteTitle: 'Supprimer {{title}}?',
     deleteMessage: '{{title}} ne se répète plus et quitte vos flux à venir. Les paiements déjà faits restent dans vos transactions.',
   },
+  applePaySetup: {
+    title: 'Apple Pay',
+    link: 'Capturer les paiements Apple Pay',
+    intro:
+      "Quand vous payez avec votre iPhone, Holefeeder peut garder le paiement jusqu'à ce que vous l'approuviez. Raccourcis doit être configuré une fois, à la main : iOS ne permet pas à une app de le faire.",
+    stepsTitle: 'Configurer dans Raccourcis',
+    steps: {
+      library: 'Ouvrez Raccourcis, touchez Bibliothèque, puis Tous les raccourcis.',
+      create: 'Touchez Nouveau raccourci. Si on vous demande de le décrire, touchez Éditeur.',
+      trigger: 'Touchez Automatisation, cherchez Portefeuille et choisissez « Quand je présente une carte Portefeuille ».',
+      options: 'Touchez la flèche de ce bloc. Laissez Automatisation activé et Prévenir désactivé.',
+      action: 'Touchez Recherche, tapez Holefeeder et ajoutez Consigner un paiement.',
+      amount:
+        'Touchez Montant, choisissez Sélectionner une variable, puis touchez la bulle Transaction. Touchez la nouvelle Transaction dans l’action et choisissez Montant.',
+      others: 'Faites de même pour Commerçant et pour Carte, en choisissant Commerçant et Carte.',
+      permission: 'Si iOS demande la permission après un paiement, touchez Toujours autoriser.',
+    },
+    open: 'Ouvrir Raccourcis',
+    alertsTitle: 'Notifications',
+    alertsAllow: 'Autoriser les notifications',
+    alertsAllowed: 'Vous recevez une notification pour chaque paiement capturé. Touchez-la pour approuver le paiement.',
+    alertsUndetermined: 'Recevez une notification pour chaque paiement capturé, et touchez-la pour approuver le paiement.',
+    alertsDenied: 'Les notifications sont désactivées pour Holefeeder dans les Réglages iOS.',
+    openSettings: 'Ouvrir les Réglages',
+  },
   pendingPayments: {
     title: 'Paiements à approuver',
     missingAmount: 'Sans montant',

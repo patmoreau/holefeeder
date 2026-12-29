@@ -96,4 +96,42 @@ describe('NotificationPermissionWithExpoNotifications', () => {
 
     expect(result).toBeFailureWithErrors([NotificationPermissionErrors.openSettingsFailed]);
   });
+
+  describe('for alerts', () => {
+    const anAlertResponse = (allowsAlert: boolean) =>
+      ({
+        ...aPermissionResponse('granted'),
+        ios: { allowsAlert: allowsAlert, allowsBadge: true },
+      }) as Notifications.NotificationPermissionsStatus;
+
+    beforeEach(() => {
+      permission = NotificationPermissionWithExpoNotifications('alert');
+    });
+
+    it('should be granted when alerts are allowed', async () => {
+      getPermissionsAsync.mockResolvedValue(anAlertResponse(true));
+
+      expect(await permission.status()).toBeSuccessWithValue(NotificationPermissionStatuses.granted);
+    });
+
+    it('should be undetermined when only badges were requested', async () => {
+      getPermissionsAsync.mockResolvedValue(anAlertResponse(false));
+
+      expect(await permission.status()).toBeSuccessWithValue(NotificationPermissionStatuses.undetermined);
+    });
+
+    it('should be denied when alerts stay off after a request', async () => {
+      requestPermissionsAsync.mockResolvedValue(anAlertResponse(false));
+
+      expect(await permission.request()).toBeSuccessWithValue(NotificationPermissionStatuses.denied);
+    });
+
+    it('should request alerts, sounds and badges', async () => {
+      requestPermissionsAsync.mockResolvedValue(anAlertResponse(true));
+
+      await permission.request();
+
+      expect(requestPermissionsAsync).toHaveBeenCalledWith({ ios: { allowAlert: true, allowBadge: true, allowSound: true } });
+    });
+  });
 });

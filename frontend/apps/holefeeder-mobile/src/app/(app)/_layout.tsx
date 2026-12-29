@@ -125,6 +125,15 @@ const AppLayout = () => {
           }}
         />
         <Stack.Screen
+          name="ApplePaySetup"
+          options={{
+            presentation: 'modal',
+            title: t(tk.applePaySetup.title),
+            headerTransparent: true,
+            headerTintColor: theme.colors.tint,
+          }}
+        />
+        <Stack.Screen
           name="PayUpcoming"
           options={{
             presentation: 'modal',

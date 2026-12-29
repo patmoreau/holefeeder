@@ -1,0 +1,41 @@
+appId: com.drifterapps.holefeeder
+name: Apple Pay setup opens from Settings
+tags:
+  - regression
+  - notifications
+---
+- clearState
+- clearKeychain
+- launchApp:
+    permissions:
+      notifications: allow
+- runFlow: ../../subflows/login-injected.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 60000
+
+- tapOn:
+    id: 'tabs-settings'
+- scrollUntilVisible:
+    element:
+      id: 'settings-apple-pay'
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: 'settings-apple-pay'
+- extendedWaitUntil:
+    visible:
+      id: 'apple-pay-setup-screen'
+    timeout: 20000
+- takeScreenshot: apple-pay-setup
+- scrollUntilVisible:
+    element:
+      id: 'apple-pay-open-shortcuts'
+    direction: DOWN
+    timeout: 20000
+- swipe:
+    start: '50%,70%'
+    end: '50%,40%'
+- takeScreenshot: apple-pay-setup-end

@@ -1,0 +1,13 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Amount" : { "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Montant" } } } },
+    "Card" : { "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Carte" } } } },
+    "Keeps a payment in Holefeeder until you approve it." : { "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Garde un paiement dans Holefeeder jusqu’à ce que vous l’approuviez." } } } },
+    "Log Payment" : { "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Consigner un paiement" } } } },
+    "Log ${amount} at ${merchant} with ${card}" : { "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Consigner ${amount} chez ${merchant} avec ${card}" } } } },
+    "Merchant" : { "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Commerçant" } } } },
+    "Notify" : { "localizations" : { "fr" : { "stringUnit" : { "state" : "translated", "value" : "Prévenir" } } } }
+  },
+  "version" : "1.0"
+}
