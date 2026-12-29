@@ -3,8 +3,10 @@ import React, { createContext, ReactNode, useMemo } from 'react';
 import { AccountsRepositoryInPowersync } from '@/accounts/persistence/accounts-repository-in-powersync';
 import { CategoriesRepositoryInPowersync } from '@/flows/persistence/categories-repository-in-powersync';
 import { FlowsRepositoryInPowersync } from '@/flows/persistence/flows-repository-in-powersync';
+import { PendingPaymentsRepositoryInAppStorage } from '@/flows/persistence/pending-payments-repository-in-app-storage';
 import { TagsRepositoryInPowersync } from '@/flows/persistence/tags-repository-in-powersync';
 import { SettingRepositoryInPowersync } from '@/settings/persistence/setting-repository-in-powersync';
+import { AppStorage } from '@/shared/persistence/app-storage';
 import { StoreItemsRepositoryInPowersync } from '@/shared/persistence/store-items-repository-in-powersync';
 import { RepositoriesState } from '@/shared/repositories/core/repositories-state';
 import { InsightsRepositoryInPowersync } from '@/statistics/persistence/insights-repository-in-powersync';
@@ -12,8 +14,15 @@ import { SummaryRepositoryInPowersync } from '@/summary/persistence/summary-repo
 
 export const RepositoryContext = createContext<RepositoriesState | undefined>(undefined);
 
-export const RepositoryProvider = ({ children, database }: { children: ReactNode; database: AbstractPowerSyncDatabase }) => {
-  const repositories = useMemo<RepositoriesState>(
+type RepositoryProviderProps = {
+  children: ReactNode;
+  database: AbstractPowerSyncDatabase;
+  storage: AppStorage;
+  userId: string;
+};
+
+export const RepositoryProvider = ({ children, database, storage, userId }: RepositoryProviderProps) => {
+  const syncedRepositories = useMemo(
     () => ({
       accountRepository: AccountsRepositoryInPowersync(database),
       categoryRepository: CategoriesRepositoryInPowersync(database),
@@ -25,6 +34,10 @@ export const RepositoryProvider = ({ children, database }: { children: ReactNode
       tagRepository: TagsRepositoryInPowersync(database),
     }),
     [database]
+  );
+  const repositories = useMemo<RepositoriesState>(
+    () => ({ ...syncedRepositories, pendingPaymentRepository: PendingPaymentsRepositoryInAppStorage(storage, userId) }),
+    [syncedRepositories, storage, userId]
   );
   return <RepositoryContext.Provider value={repositories}>{children}</RepositoryContext.Provider>;
 };

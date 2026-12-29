@@ -2,6 +2,7 @@ import { DateIntervalType, DateOnly } from '@holefeeder/shared/core';
 import { Account } from '@/accounts/core/account';
 import { Category } from '@/flows/core/categories/category';
 import { Tag } from '@/flows/core/flows/tag';
+import { PendingPayment } from '@/flows/core/pending-payments/pending-payment';
 
 export const PurchaseType = {
   expense: 'expense',
@@ -24,4 +25,5 @@ export type PurchaseFormData = {
   cashflowEffectiveDate: DateOnly;
   cashflowIntervalType: DateIntervalType;
   cashflowFrequency: number;
+  pendingPayment?: PendingPayment;
 };

@@ -1,6 +1,8 @@
-import { Id, Logger } from '@holefeeder/shared/core';
+import { type AsyncResult, Id, Logger, Result } from '@holefeeder/shared/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { PendingPayment } from '@/flows/core/pending-payments/pending-payment';
+import { usePendingPayments } from '@/flows/presentation/pending-payments/core/use-pending-payments';
 import { PurchaseFormDefaults, PurchaseFormDefaultsErrors } from '@/flows/presentation/purchase/core/purchase-form-defaults';
 import { PurchaseFormProvider, validatePurchaseForm } from '@/flows/presentation/purchase/core/use-purchase-form';
 import { PurchaseForm } from '@/flows/presentation/purchase/PurchaseForm';
@@ -17,10 +19,13 @@ import { AppLoadingIndicator } from '@/shared/presentation/components/native/App
 import { AppNative } from '@/shared/presentation/components/native/AppNative';
 import { AppIconMap } from '@/shared/presentation/core/app-icon-map';
 import { useMultipleWatches, withDefault } from '@/shared/presentation/core/use-multiple-watches';
+import { useRepositories } from '@/shared/repositories/core/use-repositories';
 import { useStyles } from '@/shared/theme/core/use-styles';
 import { Theme } from '@/types/theme/theme';
 
 const logger = Logger.create('PurchaseScreen');
+
+const NO_PENDING_PAYMENTS: AsyncResult<PendingPayment[]> = Result.success([]);
 
 const createStyles = (theme: Theme) => ({
   container: {
@@ -30,10 +35,12 @@ const createStyles = (theme: Theme) => ({
 
 const PurchaseScreen = () => {
   logger.debug('Rendering PurchaseScreen');
-  const { accountId } = useLocalSearchParams<{ accountId?: string }>();
+  const { accountId, pendingPaymentId } = useLocalSearchParams<{ accountId?: string; pendingPaymentId?: string }>();
+  const { pendingPaymentRepository } = useRepositories();
   const accountsQuery = useAccounts();
   const categoriesQuery = useCategories();
   const tagsQuery = useTags();
+  const pendingPaymentsQuery = usePendingPayments();
   const styles = useStyles(createStyles);
   const { t } = useTranslation();
 
@@ -41,6 +48,7 @@ const PurchaseScreen = () => {
     accounts: withDefault(() => accountsQuery, []),
     categories: withDefault(() => categoriesQuery, []),
     tags: withDefault(() => tagsQuery, []),
+    pendingPayments: withDefault(() => (pendingPaymentId ? pendingPaymentsQuery : NO_PENDING_PAYMENTS), []),
   });
 
   if (isLoading || !data) {
@@ -52,12 +60,16 @@ const PurchaseScreen = () => {
     );
   }
 
-  const { accounts, categories, tags } = data;
+  const { accounts, categories, tags, pendingPayments } = data;
+  const pendingPayment = pendingPayments.find((payment) => payment.id === pendingPaymentId);
+  const remembered = pendingPayment ? pendingPaymentRepository.recall(pendingPayment) : undefined;
 
   const initialData = PurchaseFormDefaults.create({
     accounts: accounts,
     categories: categories,
-    accountId: accountId ? Id.valid(accountId) : undefined,
+    accountId: accountId ? Id.valid(accountId) : remembered?.accountId,
+    categoryId: remembered?.categoryId,
+    pendingPayment: pendingPayment,
   });
 
   if (initialData.isFailure) {

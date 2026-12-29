@@ -3,18 +3,20 @@ import '@azure/core-asynciterator-polyfill';
 import { Id, Logger } from '@holefeeder/shared/core';
 import { PowerSyncDatabase } from '@powersync/react-native';
 import * as Crypto from 'expo-crypto';
-import { useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import ErrorBoundary from 'react-native-error-boundary';
 import { HolefeederContent } from '@/app/HolefeederContent';
 import { HolefeederConfig } from '@/config/holefeeder-config';
 import { E2eConfig } from '@/shared/auth/core/e2e-config';
+import { useAuth } from '@/shared/auth/core/use-auth';
 import { AuthenticationProvider } from '@/shared/auth/presentation/AuthenticationProvider';
 import { E2eAuthenticationProvider } from '@/shared/auth/presentation/E2eAuthenticationProvider';
 import { NotificationPermissionWithExpoNotifications } from '@/shared/bills-due-badge/notifications/notification-permission-with-expo-notifications';
 import { BillsDueBadgeProvider } from '@/shared/bills-due-badge/presentation/BillsDueBadgeProvider';
 import { loggerFactoryForReactNative } from '@/shared/core/logger/logger-factory-for-react-native';
 import { LanguageProvider } from '@/shared/language/presentation/LanguageProvider';
+import { AppStorage } from '@/shared/persistence/app-storage';
 import { AppStorageInMmkv } from '@/shared/persistence/app-storage-in-mmkv';
 import { DatabaseFactory } from '@/shared/persistence/db';
 import { PowerSyncAuthProvider } from '@/shared/persistence/presentation/PowerSyncAuthProvider';
@@ -34,13 +36,29 @@ const logger = Logger.create('RootLayout');
 // the Auth0 provider there.
 const AuthProvider = E2eConfig.isEnabled() ? E2eAuthenticationProvider : AuthenticationProvider;
 
+const appStorage = AppStorageInMmkv();
+
 const notificationPermission = NotificationPermissionWithExpoNotifications();
+
+type UserRepositoryProviderProps = {
+  children: ReactNode;
+  database: PowerSyncDatabase;
+  storage: AppStorage;
+};
+
+const UserRepositoryProvider = ({ children, database, storage }: UserRepositoryProviderProps) => {
+  const { user } = useAuth();
+
+  return (
+    <RepositoryProvider database={database} storage={storage} userId={user?.sub ?? ''}>
+      {children}
+    </RepositoryProvider>
+  );
+};
 
 const RootLayout = () => {
   const [loading, setLoading] = useState(true);
   const [database, setDatabase] = useState<PowerSyncDatabase | undefined>(undefined);
-
-  const appStorage = AppStorageInMmkv();
 
   const errorHandler = (error: Error, stackTrace: string) => {
     logger.error('Unhandled error', error, stackTrace);
@@ -98,11 +116,11 @@ const RootLayout = () => {
                 <BillsDueBadgeProvider storage={appStorage} permission={notificationPermission}>
                   <AuthProvider config={config.value.authConfig} storage={appStorage}>
                     <PowerSyncAuthProvider database={database} config={config.value}>
-                      <RepositoryProvider database={database}>
+                      <UserRepositoryProvider database={database} storage={appStorage}>
                         <RegistrationProvider apiConfig={config.value.apiConfig} storage={appStorage}>
                           <HolefeederContent />
                         </RegistrationProvider>
-                      </RepositoryProvider>
+                      </UserRepositoryProvider>
                     </PowerSyncAuthProvider>
                   </AuthProvider>
                 </BillsDueBadgeProvider>

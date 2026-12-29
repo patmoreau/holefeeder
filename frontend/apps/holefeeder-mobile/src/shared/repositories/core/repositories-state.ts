@@ -2,6 +2,7 @@ import { StoreItemsRepository } from '@holefeeder/shared/core';
 import { AccountsRepository } from '@/accounts/core/accounts-repository';
 import { CategoriesRepository } from '@/flows/core/categories/categories-repository';
 import { FlowsRepository } from '@/flows/core/flows/flows-repository';
+import { PendingPaymentsRepository } from '@/flows/core/pending-payments/pending-payments-repository';
 import { TagsRepository } from '@/flows/core/tags/tags-repository';
 import { SettingRepository } from '@/settings/core/setting-repository';
 import { InsightsRepository } from '@/statistics/core/insights-repository';
@@ -13,6 +14,7 @@ export type RepositoriesState = {
   summaryRepository: SummaryRepository;
   flowRepository: FlowsRepository;
   insightsRepository: InsightsRepository;
+  pendingPaymentRepository: PendingPaymentsRepository;
   settingRepository: SettingRepository;
   storeItemRepository: StoreItemsRepository;
   tagRepository: TagsRepository;

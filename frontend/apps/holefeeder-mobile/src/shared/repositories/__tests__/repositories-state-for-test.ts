@@ -1,6 +1,7 @@
 import { AccountsRepositoryInMemory } from '@/accounts/core/__tests__/accounts-repository-for-test';
 import { CategoriesRepositoryInMemory } from '@/flows/core/categories/__tests__/categories-repository-for-test';
 import { FlowsRepositoryInMemory } from '@/flows/core/flows/__tests__/flows-repository-in-memory';
+import { PendingPaymentsRepositoryInMemory } from '@/flows/core/pending-payments/__tests__/pending-payments-repository-in-memory';
 import { TagsRepositoryInMemory } from '@/flows/core/tags/__tests__/tags-repository-for-test';
 import { SettingsRepositoryInMemory } from '@/settings/core/__tests__/settings-repository-for-test';
 import { StoreItemsRepositoryInMemory } from '@/shared/__tests__/store-items-repository-for-test';
@@ -14,6 +15,7 @@ const defaultRepositoriesState: RepositoriesState = {
   summaryRepository: SummaryRepositoryInMemory(),
   flowRepository: FlowsRepositoryInMemory(),
   insightsRepository: InsightsRepositoryInMemory(),
+  pendingPaymentRepository: PendingPaymentsRepositoryInMemory(),
   settingRepository: SettingsRepositoryInMemory(),
   storeItemRepository: StoreItemsRepositoryInMemory(),
   tagRepository: TagsRepositoryInMemory(),

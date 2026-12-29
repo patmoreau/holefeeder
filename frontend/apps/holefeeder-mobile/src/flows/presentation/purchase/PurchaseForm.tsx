@@ -19,8 +19,8 @@ interface PurchaseFormProps {
 
 export const PurchaseForm = ({ accounts, categories, tags }: PurchaseFormProps) => {
   const { t } = useTranslation();
-  const { saveForm, isDirty, errors } = usePurchaseForm();
-  const { handleSave, handleCancel } = useFormActions({ saveForm, isDirty, errors });
+  const { formData, saveForm, isDirty, errors } = usePurchaseForm();
+  const { handleSave, handleCancel } = useFormActions({ saveForm, isDirty, errors, saveWhenClean: !!formData.pendingPayment });
 
   return (
     <>

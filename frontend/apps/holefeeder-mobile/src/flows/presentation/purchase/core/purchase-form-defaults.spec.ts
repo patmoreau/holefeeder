@@ -1,6 +1,7 @@
-import { CategoryTypes, Result, today } from '@holefeeder/shared/core';
+import { CategoryTypes, DateOnly, Money, Result, today } from '@holefeeder/shared/core';
 import { anAccount, toAccount } from '@/accounts/core/__tests__/account-for-test';
 import { aCategory, toCategory } from '@/flows/core/categories/__tests__/category-for-test';
+import { aPendingPayment } from '@/flows/core/pending-payments/__tests__/pending-payment-for-test';
 import { PurchaseFormData, PurchaseType } from '@/flows/presentation/purchase/core/purchase-form-data';
 import { PurchaseFormDefaults, PurchaseFormDefaultsErrors } from '@/flows/presentation/purchase/core/purchase-form-defaults';
 import { System } from '@/shared/core/system';
@@ -111,5 +112,43 @@ describe('PurchaseFormDefaults', () => {
     const result = PurchaseFormDefaults.create({ accounts: [], categories: [] });
 
     expect(result).toBeFailureWithErrors([PurchaseFormDefaultsErrors.missingAccount, PurchaseFormDefaultsErrors.missingCategory]);
+  });
+
+  it('should prefill a pending payment', () => {
+    const pendingPayment = aPendingPayment({ date: DateOnly.valid('2026-12-27'), amount: Money.valid(48.37), merchant: 'Toy Store 101' });
+
+    const formData = formDataOf(PurchaseFormDefaults.create({ accounts: accounts(), categories: categories(), pendingPayment }));
+
+    expect(formData).toMatchObject({
+      purchaseType: PurchaseType.expense,
+      date: '2026-12-27',
+      amount: 48.37,
+      description: 'Toy Store 101',
+      pendingPayment: pendingPayment,
+    });
+  });
+
+  it('should select the remembered category', () => {
+    const allCategories = categories();
+
+    const formData = formDataOf(
+      PurchaseFormDefaults.create({ accounts: accounts(), categories: allCategories, categoryId: allCategories[1].id })
+    );
+
+    expect(formData.category).toBe(allCategories[1]);
+  });
+
+  it('should select the first expense category when the remembered one is unusable', () => {
+    const gain = toCategory(aCategory({ type: CategoryTypes.gain }));
+    const [expense] = categories();
+    const allCategories = [gain, expense];
+
+    const withGain = formDataOf(PurchaseFormDefaults.create({ accounts: accounts(), categories: allCategories, categoryId: gain.id }));
+    const withInactive = formDataOf(
+      PurchaseFormDefaults.create({ accounts: accounts(), categories: allCategories, categoryId: aCategory().id })
+    );
+
+    expect(withGain.category).toBe(expense);
+    expect(withInactive.category).toBe(expense);
   });
 });

@@ -11,6 +11,7 @@ export type FormContext = {
   saveForm: () => Promise<boolean>;
   isDirty: boolean;
   errors: Record<string, unknown>;
+  saveWhenClean?: boolean;
 };
 
 type FormActions = {
@@ -27,14 +28,14 @@ const leaveForm = async () => {
  * Reusable hook for common form save/cancel actions.
  * Handles validation error display, dirty state checks, and navigation.
  */
-export const useFormActions = ({ saveForm, isDirty, errors }: FormContext): FormActions => {
+export const useFormActions = ({ saveForm, isDirty, errors, saveWhenClean = false }: FormContext): FormActions => {
   const { t } = useTranslation();
   const { showDiscardAlert, showFormErrorAlert } = showAlert(t);
 
   const handleSave = useCallback(async () => {
     logger.warn(`handleSave called. isDirty: ${isDirty}, errors: ${JSON.stringify(errors)}`);
     await endEditing();
-    if (isDirty) {
+    if (isDirty || saveWhenClean) {
       const success = await saveForm();
       if (!success) {
         // Validation failed or save failed
@@ -47,7 +48,7 @@ export const useFormActions = ({ saveForm, isDirty, errors }: FormContext): Form
       }
     }
     goBack();
-  }, [errors, isDirty, saveForm, showFormErrorAlert]);
+  }, [errors, isDirty, saveForm, saveWhenClean, showFormErrorAlert]);
 
   const handleCancel = useCallback(async () => {
     if (!isDirty) {

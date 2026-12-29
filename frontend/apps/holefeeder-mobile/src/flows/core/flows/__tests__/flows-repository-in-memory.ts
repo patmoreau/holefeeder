@@ -20,6 +20,7 @@ export type FlowsRepositoryInMemory = FlowsRepository & {
   addTransactions: (...items: Transaction[]) => void;
   isLoading: () => void;
   isFailing: (errors: string[]) => void;
+  createdFlows: () => CreateFlowCommand[];
   paidCommands: () => PayFlowCommand[];
   modifiedCashflows: () => ModifyCashflowCommand[];
   deactivatedCashflowIds: () => Id[];
@@ -32,6 +33,7 @@ export const FlowsRepositoryInMemory = (): FlowsRepositoryInMemory => {
   const cashflowsInMemory: Cashflow[] = [];
   const tagsInMemory: Tag[] = [];
   const transactionsInMemory: Transaction[] = [];
+  const createdFlowsInMemory: CreateFlowCommand[] = [];
   const paidCommandsInMemory: PayFlowCommand[] = [];
   const modifiedCashflowsInMemory: ModifyCashflowCommand[] = [];
   const deactivatedCashflowIdsInMemory: Id[] = [];
@@ -90,7 +92,9 @@ export const FlowsRepositoryInMemory = (): FlowsRepositoryInMemory => {
     return () => listeners.splice(listeners.indexOf(listener), 1);
   };
 
-  const create = (_purchase: CreateFlowCommand): Promise<Result<Id>> => {
+  const create = (purchase: CreateFlowCommand): Promise<Result<Id>> => {
+    if (errorsInMemory.length > 0) return Promise.resolve(Result.failure(errorsInMemory));
+    createdFlowsInMemory.push(purchase);
     return Promise.resolve(Result.success(anId()));
   };
 
@@ -248,6 +252,7 @@ export const FlowsRepositoryInMemory = (): FlowsRepositoryInMemory => {
     addTransactions: addTransactions,
     isLoading: isLoading,
     isFailing: isFailing,
+    createdFlows: () => createdFlowsInMemory,
     paidCommands: paidCommands,
     modifiedCashflows: modifiedCashflows,
     deactivatedCashflowIds: deactivatedCashflowIds,

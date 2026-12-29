@@ -71,6 +71,24 @@ describe('useFormActions', () => {
       });
     });
 
+    it('should save a form that is not dirty when asked to', async () => {
+      mockSaveForm.mockResolvedValue(true);
+
+      const { result } = await renderHook(() =>
+        useFormActions({
+          saveForm: mockSaveForm,
+          isDirty: false,
+          errors: {},
+          saveWhenClean: true,
+        })
+      );
+
+      await result.current.handleSave();
+
+      expect(mockSaveForm).toHaveBeenCalledTimes(1);
+      expect(mockGoBack).toHaveBeenCalledTimes(1);
+    });
+
     it('should end editing before saving a dirty form', async () => {
       mockSaveForm.mockResolvedValue(true);
       const mockEndEditing = endEditing as jest.Mock;
