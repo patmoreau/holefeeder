@@ -9,3 +9,5 @@ export const setBadgeCountAsync = jest.fn();
 export const getAllScheduledNotificationsAsync = jest.fn();
 export const cancelScheduledNotificationAsync = jest.fn();
 export const scheduleNotificationAsync = jest.fn();
+export const useLastNotificationResponse = jest.fn();
+export const clearLastNotificationResponse = jest.fn();
