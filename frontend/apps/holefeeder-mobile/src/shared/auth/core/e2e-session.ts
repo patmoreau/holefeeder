@@ -1,4 +1,5 @@
 import { Jwt, Result, TokenInfo, User } from '@holefeeder/shared/core';
+import { LinkQuery } from '@/shared/core/link-query';
 
 export const E2eSessionErrors = {
   invalidLink: 'invalid-link',
@@ -13,20 +14,6 @@ export type E2eSessionData = TokenInfo & { user: User };
 
 const E2E_TOKEN_PARAM = 'e2e-auth-token';
 
-// Hand-rolled rather than using URL: React Native's URL has no searchParams, and
-// Buffer does not exist there either, so both would pass in Jest and crash on device.
-const parseQuery = (query: string): Record<string, string> => {
-  const params: Record<string, string> = {};
-  for (const pair of query.split('&')) {
-    if (!pair) continue;
-    const separator = pair.indexOf('=');
-    if (separator < 0) continue;
-    const key = decodeURIComponent(pair.slice(0, separator).replace(/\+/g, ' '));
-    params[key] = decodeURIComponent(pair.slice(separator + 1).replace(/\+/g, ' '));
-  }
-  return params;
-};
-
 // Accepts holefeeder://?e2e-auth-token=<jwt>[&email=…][&name=…]. The link targets the
 // root deliberately: expo-router turns any other host into a route, and an unknown
 // route crashes the render. The expiry and the subject come from the token itself, so
@@ -35,7 +22,7 @@ const parseLink = (link: string): Result<E2eSessionData> => {
   const match = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)(\/?)(?:\?([^#]*))?$/i.exec(link);
   if (!match || match[1] !== '') return Result.failure([E2eSessionErrors.invalidLink]);
 
-  const params = parseQuery(match[3] ?? '');
+  const params = LinkQuery.parse(match[3] ?? '');
 
   const token = params[E2E_TOKEN_PARAM];
   if (!token) return Result.failure([E2eSessionErrors.missingToken]);
