@@ -31,7 +31,7 @@ export const PurchaseFormContent = ({ accounts, categories, tags }: PurchaseForm
         />
       }
       caption={t(tk.purchase.basicSection.amount)}
-      autoFocus
+      autoFocus={formData.pendingPayment?.amount === undefined}
       amount={formData.amount}
       onAmountChange={(amount) => updateFormField('amount', amount)}
       tone={AmountTone.ofCategoryType(formData.purchaseType)}

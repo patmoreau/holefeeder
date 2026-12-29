@@ -1,0 +1,63 @@
+appId: com.drifterapps.holefeeder
+name: Pending payments can be approved and discarded
+tags:
+  - regression
+  - forms
+  - dashboard
+---
+# Real Apple Pay taps cannot be automated, so the payments come from a link that only
+# E2E builds listen to. Merchants carry a random number to tell them apart from the
+# transactions earlier runs left behind.
+- runFlow: ../../subflows/launch-clean.yaml
+- runFlow: ../../subflows/login-injected.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 60000
+- runFlow: ../../subflows/ensure-account.yaml
+- runFlow: ../../subflows/ensure-category.yaml
+- assertNotVisible:
+    id: 'pending-payment-card'
+
+- evalScript: ${output.run = String(10000 + Math.floor(Math.random() * 90000))}
+- openLink: holefeeder://?e2e-payment=54%2C16%20%24&merchant=Bakery${output.run}&card=Visa
+- extendedWaitUntil:
+    visible: '.*Bakery${output.run}.*'
+    timeout: 20000
+- takeScreenshot: pending-payment
+
+# Approving needs no change to the form: saving it untouched records the purchase.
+- tapOn:
+    id: 'pending-payment-card'
+- extendedWaitUntil:
+    visible:
+      id: 'purchase-screen'
+    timeout: 20000
+- assertVisible:
+    id: 'amount-field'
+    text: '54[.,]16'
+- takeScreenshot: pending-payment-form
+- tapOn:
+    id: 'purchase-save-button'
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 20000
+- assertNotVisible:
+    id: 'pending-payment-card'
+
+- openLink: holefeeder://?e2e-payment=25%2C95%20%24&merchant=Declined${output.run}&card=Visa
+- extendedWaitUntil:
+    visible:
+      id: 'pending-payment-card'
+    timeout: 20000
+- swipe:
+    from:
+      id: 'pending-payment-card'
+    direction: LEFT
+- tapOn: '^(Delete|Effacer)$'
+- tapOn: '^(Delete|Effacer)$'
+- extendedWaitUntil:
+    notVisible:
+      id: 'pending-payment-card'
+    timeout: 10000

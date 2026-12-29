@@ -513,6 +513,11 @@ export const en = {
     deleteTitle: 'Delete {{title}}?',
     deleteMessage: '{{title}} stops repeating and leaves your upcoming flows. Payments already made stay in your transactions.',
   },
+  pendingPayments: {
+    title: 'Payments to Approve',
+    missingAmount: 'No amount',
+    unknownMerchant: 'Unknown merchant',
+  },
   purchase: {
     title: 'Purchase',
     basicSection: {

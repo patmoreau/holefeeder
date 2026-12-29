@@ -2,8 +2,10 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 import { HomeScreenWidgets } from '@/dashboard/presentation/HomeScreenWidgets';
+import { E2ePaymentLink } from '@/flows/events/payment-captured/E2ePaymentLink';
 import { BillsDueBadgeScheduler } from '@/flows/presentation/bills-due-badge/BillsDueBadgeScheduler';
 import { tk } from '@/i18n/translations';
+import { E2eConfig } from '@/shared/auth/core/e2e-config';
 import { useTheme } from '@/shared/theme/core/use-theme';
 
 export const unstable_settings = {
@@ -17,6 +19,7 @@ const AppLayout = () => {
   return (
     <>
       <BillsDueBadgeScheduler />
+      {E2eConfig.isEnabled() && <E2ePaymentLink />}
       {Platform.OS === 'ios' && <HomeScreenWidgets />}
       <Stack>
         <Stack.Screen

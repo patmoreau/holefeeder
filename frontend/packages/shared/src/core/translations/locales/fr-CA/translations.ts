@@ -517,6 +517,11 @@ export const fr: TranslationStructure = {
     deleteTitle: 'Supprimer {{title}}?',
     deleteMessage: '{{title}} ne se répète plus et quitte vos flux à venir. Les paiements déjà faits restent dans vos transactions.',
   },
+  pendingPayments: {
+    title: 'Paiements à approuver',
+    missingAmount: 'Sans montant',
+    unknownMerchant: 'Marchand inconnu',
+  },
   purchase: {
     title: 'Achat',
     basicSection: {

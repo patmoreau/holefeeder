@@ -76,3 +76,21 @@ export const DatePicker = ({ testID }: { testID?: string }) => React.createEleme
 export const ZStack = ({ children }: { children: unknown }) => React.createElement(View, { testID: 'zstack' }, children);
 
 export const RNHostView = ({ children }: { children: unknown }) => React.createElement(View, { testID: 'rn-host' }, children);
+
+export const SwipeActions = Object.assign(
+  ({ children }: { children: unknown }) => React.createElement(View, { testID: 'swipe-actions' }, children),
+  {
+    Actions: ({ children }: { children: unknown }) => React.createElement(View, { testID: 'swipe-actions-group' }, children),
+  }
+);
+
+export const Section = ({ children }: { children: unknown }) => React.createElement(View, { testID: 'section' }, children);
+
+export const ListForEach = <T>({ data, children }: { data: T[]; children: (info: { item: T; index: number }) => unknown }) =>
+  React.createElement(
+    React.Fragment,
+    null,
+    data.map((item, index) => React.createElement(React.Fragment, { key: index }, children({ item: item, index: index })))
+  );
+
+export const Spacer = () => React.createElement(View, { testID: 'spacer' });

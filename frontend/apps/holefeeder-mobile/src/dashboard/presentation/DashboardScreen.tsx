@@ -8,6 +8,7 @@ import { LatestTransactionList } from '@/dashboard/presentation/components/Lates
 import { UpcomingCardList } from '@/dashboard/presentation/components/UpcomingCardList';
 import { useAccountDetails } from '@/dashboard/presentation/core/use-account-details';
 import { DashboardHeaderLargeCard } from '@/dashboard/presentation/DashboardHeaderLargeCard';
+import { PendingPaymentList } from '@/flows/presentation/pending-payments/PendingPaymentList';
 import { useUpcomingFlows } from '@/flows/presentation/upcoming/use-upcoming-flows';
 import { AppColumn } from '@/shared/presentation/components/native/AppColumn';
 import { AppErrorSheet } from '@/shared/presentation/components/native/AppErrorSheet';
@@ -83,6 +84,7 @@ const DashboardScreen = () => {
                 <AccountCardList accounts={accounts} onPress={onAccountPress} onAddPress={onAddAccountPress} />
               </AppReact>
             </AppColumn>
+            <PendingPaymentList />
             <LatestTransactionList />
             <UpcomingCardList upcomingFlows={upcomingFlows} />
           </AppList>
