@@ -2,9 +2,8 @@
 
 Each Apple Pay tap becomes a pending payment in the mobile app, until the user approves it.
 
-**Status (2026-12-28):** all steps written and committed. The capture itself was proven on
-an iPhone with a throwaway app; the full path in Holefeeder still has to be tried with a
-real payment.
+**Status (2026-12-30):** done, all nine steps shipped. The full path, from the tap to the
+saved transaction, was confirmed on an iPhone with a real payment.
 
 ## Context
 
