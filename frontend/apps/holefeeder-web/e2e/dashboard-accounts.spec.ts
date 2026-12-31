@@ -153,10 +153,9 @@ test.describe('Dashboard accounts', () => {
 
     const cards = page.getByTestId('dashboard-account-card');
     await expect(cards).toHaveCount(8);
-    const first = await cards.first().boundingBox();
-    const last = await cards.last().boundingBox();
-    expect(last!.y).toBe(first!.y);
     const row = page.getByTestId('dashboard-accounts-row');
+    const cardTops = await cards.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
+    expect(new Set(cardTops).size).toBe(1);
     expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
