@@ -1,5 +1,7 @@
 using DrifterApps.Seeds.FluentResult;
 
+using Holefeeder.Service.Shared.Core;
+
 namespace Holefeeder.Service.Transactions.Core.GetTagSuggestions;
 
 internal sealed class GetTagSuggestionsUseCase(ITransactions transactions)
@@ -22,7 +24,7 @@ internal sealed class GetTagSuggestionsUseCase(ITransactions transactions)
             })
             .OrderByDescending(tag => tag.WithCategory)
             .ThenByDescending(tag => tag.Overall)
-            .ThenBy(tag => tag.Tag, StringComparer.Ordinal)
+            .ThenBy(tag => tag.Tag, TagOrder.Alphabetical)
             .Select(tag => tag.Tag)
             .ToList();
     }

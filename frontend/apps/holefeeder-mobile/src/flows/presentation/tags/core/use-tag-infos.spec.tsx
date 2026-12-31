@@ -20,7 +20,7 @@ describe('useTagInfos', () => {
   });
 
   it('emits the tags when the repository succeeds', async () => {
-    const items = [aTagInfo(), aTagInfo()];
+    const items = [aTagInfo({ tag: 'groceries' }), aTagInfo({ tag: 'rent' })];
     tagRepository.add(...items);
 
     const { result } = await createHook();

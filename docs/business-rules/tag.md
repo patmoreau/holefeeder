@@ -24,7 +24,8 @@ Lists every tag the user has, with how much each one is used.
 - Tags on inactive (cancelled) cashflows only are not listed
 - Each tag carries the number of transactions and the number of active cashflows using it
 - Blank tags are ignored
-- Tags are sorted by name
+- Tags are sorted alphabetically; an accented letter sorts beside its unaccented one, so
+  `école` comes before `epargne`
 - Only the user's own transactions and cashflows are considered
 
 ---

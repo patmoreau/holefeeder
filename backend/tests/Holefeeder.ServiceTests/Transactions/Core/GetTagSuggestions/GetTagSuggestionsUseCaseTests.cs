@@ -62,6 +62,22 @@ public class GetTagSuggestionsUseCaseTests
     }
 
     [Fact]
+    public async Task HandleAsync_BreaksTiesWithAccentedTagsBesideTheirLetter()
+    {
+        var user = AUser();
+        var groceries = AnId();
+        foreach (var tag in new[] { "zoo", "épicerie", "epargne", "école", "auto" })
+        {
+            _transactions.Add(user, new TagUsage(tag, groceries, 2));
+        }
+
+        var result = await _useCase.HandleAsync(new GetTagSuggestionsRequest(user, groceries), CancellationToken.None);
+
+        result.Should().BeSuccessful();
+        result.Value.Should().Equal("auto", "école", "epargne", "épicerie", "zoo");
+    }
+
+    [Fact]
     public async Task HandleAsync_SuggestsTheMostUsedTags_WhenNoCategoryIsChosen()
     {
         var user = AUser();
