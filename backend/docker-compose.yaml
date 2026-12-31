@@ -138,7 +138,7 @@ services:
     command: ["bash", "/migrator.sh"]
 
   adminer:
-    image: adminer:6.3.2
+    image: adminer:6.3.4
     container_name: adminer
     profiles: ["local"]
     restart: unless-stopped
