@@ -25,6 +25,9 @@ tags:
       id: 'auth-logout-button'
     direction: DOWN
     timeout: 20000
+# It counts as visible while still under the floating tab bar, which would take the
+# tap: scroll on to the end of the list to clear it.
+- scroll
 - tapOn:
     id: 'auth-logout-button'
 
