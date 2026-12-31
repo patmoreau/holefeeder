@@ -95,6 +95,31 @@ describe('useTagList', () => {
       expect(hookResult.result.current.filtered).toStrictEqual([selectedTag, middleTag]);
     });
 
+    it('ignores accents', async () => {
+      const accentedTag = aTag({ tag: 'épicerie', count: 1, categoryId: categoryId });
+      await hookResult.rerender({ tags: [firstTag, accentedTag], selected: [], onChange: mockOnChange });
+
+      await act(async () => {
+        hookResult.result.current.setFilter('epi');
+      });
+
+      expect(hookResult.result.current.filtered).toStrictEqual([accentedTag]);
+    });
+
+    it('on enter with a single match ignoring accents, selects that tag', async () => {
+      const accentedTag = aTag({ tag: 'épicerie', count: 1, categoryId: categoryId });
+      await hookResult.rerender({ tags: [firstTag, accentedTag], selected: [], onChange: mockOnChange });
+
+      await act(async () => {
+        hookResult.result.current.setFilter('epi');
+      });
+      await act(async () => {
+        hookResult.result.current.onSubmit();
+      });
+
+      expect(mockOnChange).toHaveBeenCalledWith([accentedTag]);
+    });
+
     it('shows no tags on no match', async () => {
       await act(async () => {
         hookResult.result.current.setFilter('z');

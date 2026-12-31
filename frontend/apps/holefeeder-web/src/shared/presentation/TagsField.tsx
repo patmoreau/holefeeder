@@ -1,4 +1,4 @@
-import { tk } from '@holefeeder/shared/core';
+import { SearchText, tk } from '@holefeeder/shared/core';
 import CloseIcon from '@mui/icons-material/Close';
 import { Box, ButtonBase, InputBase, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
@@ -29,12 +29,11 @@ export const TagsField = ({ testID, categoryId, tags, onChange }: TagsFieldProps
 
   const remove = (tag: string) => onChange(tags.filter((current) => current !== tag));
 
-  const query = draft.trim().toLowerCase();
-  const matches = suggestions.isSuccess ? suggestions.value.filter((tag) => tag.toLowerCase().includes(query)) : [];
+  const matches = suggestions.isSuccess ? suggestions.value.filter((tag) => SearchText.matches(tag, draft)) : [];
   const offered = matches.filter((tag) => !tags.includes(tag)).slice(0, shownSuggestions);
 
   const submitDraft = () => {
-    if (query !== '' && matches.length === 1) pick(matches[0]);
+    if (draft.trim() !== '' && matches.length === 1) pick(matches[0]);
     else commitDraft();
   };
 

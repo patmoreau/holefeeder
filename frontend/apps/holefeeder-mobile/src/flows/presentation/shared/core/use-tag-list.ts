@@ -1,3 +1,4 @@
+import { SearchText } from '@holefeeder/shared/core';
 import { useCallback, useMemo, useState } from 'react';
 import { Tag } from '@/flows/core/flows/tag';
 
@@ -54,9 +55,7 @@ export const useTagList = ({
   }, [tags, selected, categoryId]);
 
   const filtered = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return ordered;
-    return ordered.filter((t) => t.tag.toLowerCase().includes(q));
+    return ordered.filter((t) => SearchText.matches(t.tag, filter));
   }, [ordered, filter]);
 
   const toggleTag = useCallback(
@@ -73,7 +72,7 @@ export const useTagList = ({
     const q = filter.trim().toLowerCase();
     if (!q) return;
 
-    const matches = tags.filter((t) => t.tag.toLowerCase().includes(q));
+    const matches = tags.filter((t) => SearchText.matches(t.tag, q));
 
     let nextSelected = selected;
     if (matches.length === 1) {

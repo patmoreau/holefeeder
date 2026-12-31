@@ -139,7 +139,7 @@ test.describe('Dashboard new transaction', () => {
   });
 
   test.describe('typing a tag', () => {
-    const manyTags = ['weekly', 'costco', 'family', 'date', 'work', 'home', 'car', 'gift', 'costume', 'pharmacy'];
+    const manyTags = ['weekly', 'costco', 'family', 'date', 'work', 'home', 'car', 'gift', 'costume', 'pharmacy', 'épicerie'];
 
     const openWithManyTags = async (page: Page) => {
       await withOptions(page);
@@ -163,6 +163,16 @@ test.describe('Dashboard new transaction', () => {
       await expect(suggested).toHaveCount(0);
       await input.fill('');
       await expect(suggested).toHaveText(manyTags.slice(0, 8));
+    });
+
+    test('ShouldIgnoreAccents', async ({ page }) => {
+      const { suggested, input, picked } = await openWithManyTags(page);
+
+      await input.fill('epi');
+      await expect(suggested).toHaveText(['épicerie']);
+      await input.press('Enter');
+
+      await expect(picked).toHaveText(['épicerie']);
     });
 
     test('ShouldPickOnlyTheClickedSuggestion', async ({ page }) => {

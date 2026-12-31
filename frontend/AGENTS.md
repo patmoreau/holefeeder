@@ -96,6 +96,7 @@ one of them:
 - **Result pattern**: `Result<T>`, `AsyncResult<T>` (`Success | Failure | Loading`)
 - **Domain helpers**: `DateInterval`, `DateIntervalType` (with `labelKey` and `cadence`), `withDate`, `buildUrl`, `combineWatchers`
 - **Domain types shared by both apps**: `AccountType`, `BalanceCaption`, `CategoryType`, `NetBalance`, `PeriodRange`, `InsightsRange`, `Settings` (the budget period)
+- **Search**: `SearchText.matches` (text contains query, ignoring case, accents and surrounding spaces)
 - **Display helpers**: `AmountTone` (tone of an amount or category type), `LocalFormatter` (incl. `percent`), `AppVersion.label`
 - **Repository interfaces**: `StoreItem`, `StoreItemsRepository`
 - **Use-case base types**: `Command`, `Query`
