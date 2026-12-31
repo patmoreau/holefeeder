@@ -5,13 +5,13 @@ packages:
 catalog:
   '@faker-js/faker': 10.6.0
   '@types/jest': 30.0.0
-  '@types/node': 26.6.11
-  '@types/react': 19.3.3
+  '@types/node': 26.6.12
+  '@types/react': 19.3.4
   date-fns: 4.4.0
   jest: 30.5.2
   react: 19.3.0
   react-dom: 19.3.0
-  ts-jest: 29.4.15
+  ts-jest: 29.4.16
   typescript: 6.0.3
 
 allowBuilds:
