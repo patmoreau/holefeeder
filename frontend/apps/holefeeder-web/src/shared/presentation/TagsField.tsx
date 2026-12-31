@@ -20,17 +20,31 @@ export const TagsField = ({ testID, categoryId, tags, onChange }: TagsFieldProps
     if (value !== '' && !tags.includes(value)) onChange([...tags, value]);
   };
 
-  const commitDraft = () => {
-    add(draft);
+  const pick = (tag: string) => {
+    add(tag);
     setDraft('');
   };
 
+  const commitDraft = () => pick(draft);
+
   const remove = (tag: string) => onChange(tags.filter((current) => current !== tag));
 
-  const offered = suggestions.isSuccess ? suggestions.value.filter((tag) => !tags.includes(tag)).slice(0, shownSuggestions) : [];
+  const query = draft.trim().toLowerCase();
+  const matches = suggestions.isSuccess ? suggestions.value.filter((tag) => tag.toLowerCase().includes(query)) : [];
+  const offered = matches.filter((tag) => !tags.includes(tag)).slice(0, shownSuggestions);
+
+  const submitDraft = () => {
+    if (query !== '' && matches.length === 1) pick(matches[0]);
+    else commitDraft();
+  };
 
   return (
-    <Stack spacing={0.75}>
+    <Stack
+      spacing={0.75}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) commitDraft();
+      }}
+    >
       <Typography component="label" htmlFor={`${testID}-tag-input`} sx={{ fontSize: 13, color: 'text.secondary' }}>
         {translate(tk.purchase.basicSection.tags)}
       </Typography>
@@ -68,12 +82,11 @@ export const TagsField = ({ testID, categoryId, tags, onChange }: TagsFieldProps
           value={draft}
           placeholder={translate(tk.newTransaction.tagsPlaceholder)}
           onChange={(event) => setDraft(event.target.value)}
-          onBlur={commitDraft}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ',') {
-              event.preventDefault();
-              commitDraft();
-            }
+            if (event.key !== 'Enter' && event.key !== ',') return;
+            event.preventDefault();
+            if (event.key === 'Enter') submitDraft();
+            else commitDraft();
           }}
           inputProps={{ 'data-testid': `${testID}-tag-input` }}
           sx={{ flex: 1, minWidth: 96, fontSize: 15 }}
@@ -85,7 +98,7 @@ export const TagsField = ({ testID, categoryId, tags, onChange }: TagsFieldProps
             <ButtonBase
               key={tag}
               aria-label={translate(tk.newTransaction.addTag, { tag: tag })}
-              onClick={() => add(tag)}
+              onClick={() => pick(tag)}
               sx={{ ...chipSx, border: 1, borderColor: 'divider', color: 'text.secondary' }}
             >
               <Box component="span" aria-hidden>

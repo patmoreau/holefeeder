@@ -155,6 +155,10 @@ the user to create one instead.
 chosen category come first, by how often they were used with it, then the others by how
 often they were used overall, then alphabetically. Tags already picked are not suggested.
 
+Typing narrows the suggestions to the tags containing the typed text, ignoring case and
+surrounding spaces. Picking a suggestion clears the text. Submitting the text picks the
+matching tag when there is only one; otherwise it adds the text as a new tag.
+
 ---
 
 ## Pending Payments

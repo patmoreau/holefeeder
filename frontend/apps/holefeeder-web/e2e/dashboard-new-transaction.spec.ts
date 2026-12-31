@@ -138,6 +138,93 @@ test.describe('Dashboard new transaction', () => {
     await expect(flyout.getByTestId('new-transaction-tag')).toHaveCount(0);
   });
 
+  test.describe('typing a tag', () => {
+    const manyTags = ['weekly', 'costco', 'family', 'date', 'work', 'home', 'car', 'gift', 'costume', 'pharmacy'];
+
+    const openWithManyTags = async (page: Page) => {
+      await withOptions(page);
+      await page.route(tagsRoute, (route) => route.fulfill({ json: manyTags }));
+      const flyout = await openNewTransaction(page);
+      const suggested = flyout.getByTestId('new-transaction-suggestion');
+      await expect(suggested).toHaveText(manyTags.slice(0, 8));
+      return {
+        suggested: suggested,
+        input: flyout.getByTestId('new-transaction-tag-input'),
+        picked: flyout.getByTestId('new-transaction-tag'),
+      };
+    };
+
+    test('ShouldSuggestOnlyMatchingTags', async ({ page }) => {
+      const { suggested, input } = await openWithManyTags(page);
+
+      await input.fill(' COST ');
+      await expect(suggested).toHaveText(['costco', 'costume']);
+      await input.fill('zzz');
+      await expect(suggested).toHaveCount(0);
+      await input.fill('');
+      await expect(suggested).toHaveText(manyTags.slice(0, 8));
+    });
+
+    test('ShouldPickOnlyTheClickedSuggestion', async ({ page }) => {
+      const { suggested, input, picked } = await openWithManyTags(page);
+
+      await input.fill('cost');
+      await page.getByRole('button', { name: 'Add tag costume' }).click();
+
+      await expect(picked).toHaveText(['costume']);
+      await expect(input).toHaveValue('');
+      await expect(suggested).toHaveText(manyTags.slice(0, 8));
+    });
+
+    test('ShouldPickOnlyTheSuggestionReachedWithTheKeyboard', async ({ page }) => {
+      const { input, picked } = await openWithManyTags(page);
+
+      await input.fill('cost');
+      await input.press('Tab');
+      await page.keyboard.press('Enter');
+
+      await expect(picked).toHaveText(['costco']);
+      await expect(input).toHaveValue('');
+    });
+
+    test('ShouldAddTheTypedTag_WhenLeavingTheField', async ({ page }) => {
+      const { input, picked } = await openWithManyTags(page);
+
+      await input.fill('phar');
+      await page.getByTestId('new-transaction-description').click();
+
+      await expect(picked).toHaveText(['phar']);
+    });
+
+    test('ShouldAddTheTypedTagOnComma', async ({ page }) => {
+      const { input, picked } = await openWithManyTags(page);
+
+      await input.fill('phar');
+      await input.press(',');
+
+      await expect(picked).toHaveText(['phar']);
+    });
+
+    test('ShouldPickTheOnlyMatchOnEnter', async ({ page }) => {
+      const { input, picked } = await openWithManyTags(page);
+
+      await input.fill('phar');
+      await input.press('Enter');
+
+      await expect(picked).toHaveText(['pharmacy']);
+      await expect(input).toHaveValue('');
+    });
+
+    test('ShouldAddTheTypedTagOnEnter_WhenSeveralMatch', async ({ page }) => {
+      const { input, picked } = await openWithManyTags(page);
+
+      await input.fill('cost');
+      await input.press('Enter');
+
+      await expect(picked).toHaveText(['cost']);
+    });
+  });
+
   for (const amount of ['', 'abc', '-5', '12.345']) {
     test(`ShouldNotSave_WhenAmountIs_${amount || 'empty'}`, async ({ page }) => {
       await withOptions(page);
