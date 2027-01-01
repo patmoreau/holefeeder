@@ -26,6 +26,9 @@ export type IncomeExpenseChartProps = {
   positiveColor: string;
   negativeColor: string;
   currencyCode: string;
+  projectedFrom?: number;
+  projectedLabel?: string;
+  projectedColor?: string;
   accessibilitySummary: string;
   identifier?: string;
   style?: StyleProp<ViewStyle>;

@@ -25,6 +25,7 @@ import { ThemeProvider } from '@/shared/theme/presentation/ThemeProvider';
 import { TodayProvider } from '@/shared/today/presentation/TodayProvider';
 import { CombinedInsightProvider } from '@/statistics/presentation/CombinedInsightProvider';
 import { InsightsRangeProvider } from '@/statistics/presentation/InsightsRangeProvider';
+import { ProjectionChoicesProvider } from '@/statistics/presentation/ProjectionChoicesProvider';
 import { RegistrationProvider } from '@/user-registration/presentation/RegistrationProvider';
 
 Id.setGenerator(Crypto.randomUUID);
@@ -113,17 +114,19 @@ const RootLayout = () => {
           <TodayProvider>
             <CombinedInsightProvider storage={appStorage}>
               <InsightsRangeProvider storage={appStorage}>
-                <BillsDueBadgeProvider storage={appStorage} permission={notificationPermission}>
-                  <AuthProvider config={config.value.authConfig} storage={appStorage}>
-                    <PowerSyncAuthProvider database={database} config={config.value}>
-                      <UserRepositoryProvider database={database} storage={appStorage}>
-                        <RegistrationProvider apiConfig={config.value.apiConfig} storage={appStorage}>
-                          <HolefeederContent />
-                        </RegistrationProvider>
-                      </UserRepositoryProvider>
-                    </PowerSyncAuthProvider>
-                  </AuthProvider>
-                </BillsDueBadgeProvider>
+                <ProjectionChoicesProvider storage={appStorage}>
+                  <BillsDueBadgeProvider storage={appStorage} permission={notificationPermission}>
+                    <AuthProvider config={config.value.authConfig} storage={appStorage}>
+                      <PowerSyncAuthProvider database={database} config={config.value}>
+                        <UserRepositoryProvider database={database} storage={appStorage}>
+                          <RegistrationProvider apiConfig={config.value.apiConfig} storage={appStorage}>
+                            <HolefeederContent />
+                          </RegistrationProvider>
+                        </UserRepositoryProvider>
+                      </PowerSyncAuthProvider>
+                    </AuthProvider>
+                  </BillsDueBadgeProvider>
+                </ProjectionChoicesProvider>
               </InsightsRangeProvider>
             </CombinedInsightProvider>
           </TodayProvider>

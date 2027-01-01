@@ -14,11 +14,13 @@ type Props = {
   series: PeriodTotals[];
   settings: Settings;
   totals: SeriesTotals;
+  totalLabels?: { income: string; expenses: string; net: string };
+  projectedFrom?: number;
   accessibilitySummary: string;
   identifier: string;
 };
 
-export const IncomeExpenseFigures = ({ series, settings, totals, accessibilitySummary, identifier }: Props) => {
+export const IncomeExpenseFigures = ({ series, settings, totals, totalLabels, projectedFrom, accessibilitySummary, identifier }: Props) => {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const { currentLocale, currencyCode } = useLocaleFormatter();
@@ -47,7 +49,10 @@ export const IncomeExpenseFigures = ({ series, settings, totals, accessibilitySu
       label: labels[index],
       income,
       expenses,
-      tooltipTitle: PeriodLabel.forTooltip(period, settings, currentLocale),
+      tooltipTitle:
+        projectedFrom !== undefined && index >= projectedFrom
+          ? t(tk.insights.projection.projectedPeriod, { period: PeriodLabel.forTooltip(period, settings, currentLocale) })
+          : PeriodLabel.forTooltip(period, settings, currentLocale),
       ...netLine(NetBalance.between(income, expenses)),
     };
   });
@@ -75,15 +80,18 @@ export const IncomeExpenseFigures = ({ series, settings, totals, accessibilitySu
         positiveColor={theme.colors.positive}
         negativeColor={theme.colors.negative}
         currencyCode={currencyCode}
+        projectedFrom={projectedFrom}
+        projectedLabel={t(tk.insights.projection.projected)}
+        projectedColor={theme.colors.primary}
         accessibilitySummary={accessibilitySummary}
         identifier={identifier}
         style={{ height: 200 }}
       />
       <AppRow spacing={16} alignment="start">
-        {total(t(tk.insights.chart.income), currency(totals.gains))}
-        {total(t(tk.insights.chart.expenses), currency(totals.expenses))}
+        {total(totalLabels?.income ?? t(tk.insights.chart.income), currency(totals.gains))}
+        {total(totalLabels?.expenses ?? t(tk.insights.chart.expenses), currency(totals.expenses))}
         {total(
-          t(tk.insights.chart.net),
+          totalLabels?.net ?? t(tk.insights.chart.net),
           currency(Math.abs(totals.net)),
           totals.net < 0 ? theme.colors.negative : totals.net > 0 ? theme.colors.positive : undefined
         )}

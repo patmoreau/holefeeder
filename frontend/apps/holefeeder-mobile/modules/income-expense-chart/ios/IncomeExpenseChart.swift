@@ -34,6 +34,9 @@ internal final class IncomeExpenseChartProps: ExpoSwiftUI.ViewProps {
     @Field var positiveColor: Color = .green
     @Field var negativeColor: Color = .red
     @Field var currencyCode: String = "CAD"
+    @Field var projectedFrom: Int?
+    @Field var projectedLabel: String = ""
+    @Field var projectedColor: Color = .purple
     @Field var accessibilitySummary: String = ""
     @Field var identifier: String = ""
 }
@@ -149,6 +152,24 @@ internal struct IncomeExpenseChartSwiftUI: ExpoSwiftUI.View {
 
     var body: some View {
         Chart {
+            if let projectedFrom = props.projectedFrom, props.points.indices.contains(projectedFrom) {
+                RectangleMark(
+                    xStart: .value("Period", Double(projectedFrom)),
+                    xEnd: .value("Period", Double(lastIndex) + 0.5)
+                )
+                .foregroundStyle(props.projectedColor.opacity(0.1))
+                .annotation(position: .overlay, alignment: .topLeading) {
+                    Text(props.projectedLabel)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(props.projectedColor)
+                        .padding(.leading, 6)
+                        .padding(.top, 2)
+                }
+                RuleMark(x: .value("Period", Double(projectedFrom)))
+                    .foregroundStyle(props.projectedColor)
+                    .lineStyle(StrokeStyle(lineWidth: 1.5))
+            }
+
             ForEach(Array(props.bands.enumerated()), id: \.offset) { bandIndex, band in
                 ForEach(Array(band.points.enumerated()), id: \.offset) { _, point in
                     if band.kind == "deficit" {

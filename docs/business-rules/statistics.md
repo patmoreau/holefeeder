@@ -281,6 +281,21 @@ periods.
   lines cross (linear interpolation between periods) or meet; where they are equal
   over a whole segment there is no band.
 
+## Projection (mobile insight)
+
+The mobile counterpart of [Insights Projection](#insights-projection-backend--insights),
+computed on the device from the mobile summary so that it works offline. The rules are
+the same: last N completed periods, then N projected periods starting with the current
+one, from the average of those completed periods or the last one alone.
+
+**Rules:**
+
+- The choices are **Average** (default) or **Last period**, and **3, 6 (default) or 12**
+  periods. Both are remembered across restarts, apart from the range of the history chart.
+- Averages are rounded to whole cents before they are repeated and totalled.
+- The net total is shown **unsigned**, colored by its direction, as in the history chart.
+- With no completed period since the first activity, a message replaces the chart.
+
 ## Net This Period (mobile insight)
 
 The Insights header: what is left of the current period's income after its spending.

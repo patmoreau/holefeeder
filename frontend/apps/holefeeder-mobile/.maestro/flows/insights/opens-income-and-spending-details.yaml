@@ -15,14 +15,21 @@ tags:
     id: 'tabs-statistics'
 - extendedWaitUntil:
     visible:
-      id: 'insights-spending-link'
+      id: 'insights-income-expense-chart'
     timeout: 20000
 - assertVisible:
     id: 'insights-net-header'
 - assertVisible:
-    id: 'insights-income-expense-chart'
-- assertVisible:
     id: 'insights-range-picker'
+
+- scrollUntilVisible:
+    element:
+      id: 'insights-projection-chart'
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: 'insights-spending-link'
+    direction: DOWN
 
 - tapOn:
     id: 'insights-spending-link'

@@ -18,6 +18,7 @@ import { useSummary } from '@/summary/presentation/core/use-summary';
 import { IncomeExpenseCard } from './IncomeExpenseCard';
 import { NetPeriodHeader } from './NetPeriodHeader';
 import { PeriodAmountSmallCard } from './PeriodAmountSmallCard';
+import { ProjectionCard } from './ProjectionCard';
 
 export default function InsightsScreen() {
   const { t } = useTranslation();
@@ -43,6 +44,7 @@ export default function InsightsScreen() {
           <AppList inset modifiers={[...header.listModifiers, AppModifiers.refreshable(pull.refresh)]}>
             <AppColumn style={{ paddingTop: header.spacerHeight }} />
             <IncomeExpenseCard />
+            <ProjectionCard />
             <AppFieldLink
               label={t(tk.insights.income.link)}
               value={LocalFormatter.currency(summary.totalIncome, currentLocale, currencyCode)}

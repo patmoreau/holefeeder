@@ -1,5 +1,5 @@
 import { DateIntervalTypes, DateOnly, LocalFormatter, Settings } from '@holefeeder/shared/core';
-import { PeriodTotals } from './period-series';
+import { PeriodBounds, PeriodTotals } from './period-series';
 
 const format = (date: DateOnly, locale: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(new Date(`${date}T00:00:00Z`));
@@ -14,7 +14,7 @@ const forSeries = (series: PeriodTotals[], settings: Settings, locale: string, m
   return series.map((period, index) => ((lastIndex - index) % step === 0 ? format(period.from, locale, options) : ''));
 };
 
-const forTooltip = (period: PeriodTotals, settings: Settings, locale: string): string =>
+const forTooltip = (period: PeriodBounds, settings: Settings, locale: string): string =>
   isOneMonth(settings)
     ? format(period.from, locale, { month: 'long', year: 'numeric' })
     : LocalFormatter.dateRange(period.from, period.to, locale);

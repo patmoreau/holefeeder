@@ -188,7 +188,7 @@ That modifier only reaches SwiftUI fields, so `AppFieldGroup` also calls
 
 ## Provider Nesting (root `_layout.tsx`)
 
-`LanguageProvider` → `ThemeProvider` → `TodayProvider` → `CombinedInsightProvider` → `InsightsRangeProvider` → `AuthenticationProvider` → `PowerSyncAuthProvider` → `RepositoryProvider`  
+`LanguageProvider` → `ThemeProvider` → `TodayProvider` → `CombinedInsightProvider` → `InsightsRangeProvider` → `ProjectionChoicesProvider` → `AuthenticationProvider` → `PowerSyncAuthProvider` → `RepositoryProvider`  
 (the auth layer becomes `E2eAuthenticationProvider` in E2E builds — see Config / Environments)  
 `TodayProvider` holds the local date and moves it at midnight and whenever the app comes
 back to the foreground; anything that depends on the current period reads it through
