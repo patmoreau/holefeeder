@@ -1,6 +1,6 @@
-using Holefeeder.Service.Insights.Core.GetOverview;
+using Holefeeder.Service.Insights.Core;
 
-namespace Holefeeder.ServiceTests.Insights.Core.GetOverview;
+namespace Holefeeder.ServiceTests.Insights.Core;
 
 public class PeriodCountTests
 {

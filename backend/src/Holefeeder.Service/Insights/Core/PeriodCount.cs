@@ -2,7 +2,7 @@ using System.Globalization;
 
 using DrifterApps.Seeds.FluentResult;
 
-namespace Holefeeder.Service.Insights.Core.GetOverview;
+namespace Holefeeder.Service.Insights.Core;
 
 internal sealed record PeriodCount
 {

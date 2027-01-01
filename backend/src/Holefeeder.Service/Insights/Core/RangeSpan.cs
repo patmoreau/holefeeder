@@ -1,6 +1,6 @@
 using Holefeeder.Service.Shared.Core;
 
-namespace Holefeeder.Service.Insights.Core.GetOverview;
+namespace Holefeeder.Service.Insights.Core;
 
 internal enum RangeUnit
 {
@@ -26,4 +26,10 @@ internal sealed record RangeSpan(RangeUnit Unit, int Amount)
 
     private static RangeSpan InYearsWhenWhole(int amount, int perYear, RangeUnit unit) =>
         amount % perYear == 0 ? new RangeSpan(RangeUnit.Year, amount / perYear) : new RangeSpan(unit, amount);
+}
+
+internal sealed record RangeOption(int Periods, RangeSpan Range)
+{
+    public static IReadOnlyList<RangeOption> Offered(PeriodSettings settings) =>
+        PeriodCount.Offered.Select(count => new RangeOption(count, RangeSpan.Of(count, settings))).ToList();
 }

@@ -1,5 +1,6 @@
 using DrifterApps.Seeds.FluentResult;
 
+using Holefeeder.Service.Insights.Core;
 using Holefeeder.Service.Insights.Core.GetOverview;
 
 using Microsoft.AspNetCore.Mvc;

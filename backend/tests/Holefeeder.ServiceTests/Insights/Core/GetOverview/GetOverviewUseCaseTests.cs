@@ -1,5 +1,6 @@
 using DrifterApps.Seeds.FluentResult;
 
+using Holefeeder.Service.Insights.Core;
 using Holefeeder.Service.Insights.Core.GetOverview;
 using Holefeeder.Service.Shared.Core;
 using Holefeeder.ServiceTests.Insights.TestKit;
