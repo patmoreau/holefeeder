@@ -8,13 +8,14 @@ export type PeriodTotals = {
   expenses: Money;
 };
 
-const periodsEndingAt = (settings: Settings, asOf: DateOnly, count: number) => {
+export type PeriodBounds = Pick<PeriodTotals, 'from' | 'to'>;
+
+const periods = (settings: Settings, asOf: DateOnly, first: number, count: number): PeriodBounds[] => {
   const { effectiveDate, intervalType, frequency } = settings;
   const current = DateIntervalType.interval(effectiveDate, asOf, frequency, intervalType);
 
   return Array.from({ length: Math.max(0, count) }, (_, index) => {
-    const stepsBack = count - 1 - index;
-    const from = DateIntervalType.addIteration(current.from, -stepsBack * frequency, intervalType);
+    const from = DateIntervalType.addIteration(current.from, (first + index) * frequency, intervalType);
     return DateIntervalType.interval(effectiveDate, from, frequency, intervalType);
   });
 };
@@ -23,7 +24,7 @@ const totalCents = (data: SummaryData[], type: string, from: DateOnly, to: DateO
   data.filter((item) => item.type === type && item.date >= from && item.date <= to).reduce((sum, item) => sum + Money.toCents(item.total), 0);
 
 const of = (data: SummaryData[], settings: Settings, asOf: DateOnly, count: number): PeriodTotals[] =>
-  periodsEndingAt(settings, asOf, count).map(({ from, to }) => ({
+  periods(settings, asOf, 1 - count, count).map(({ from, to }) => ({
     from,
     to,
     gains: Money.fromCents(totalCents(data, CategoryTypes.gain, from, to)),
@@ -48,6 +49,7 @@ const surplusCount = (series: PeriodTotals[]): number =>
 
 export const PeriodSeries = {
   of: of,
+  periods: periods,
   totals: totals,
   surplusCount: surplusCount,
 };
