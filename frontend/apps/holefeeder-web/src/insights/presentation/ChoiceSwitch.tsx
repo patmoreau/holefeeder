@@ -25,7 +25,7 @@ export const ChoiceSwitch = <T extends string | number>({
       bgcolor: 'action.hover',
       borderRadius: 2,
       p: 0.25,
-      '& .MuiToggleButton-root': { border: 0, borderRadius: 1.5, px: 1.5, textTransform: 'none', fontSize: 13 },
+      '& .MuiToggleButton-root': { flexGrow: 1, border: 0, borderRadius: 1.5, px: 1.5, textTransform: 'none', fontSize: 13 },
     }}
   >
     {choices.map((choice) => (

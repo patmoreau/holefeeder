@@ -23,7 +23,7 @@ export type Overview = {
 
 type Raw = Record<string, unknown>;
 
-const flowOf = (value: Raw): PeriodFlow => ({
+const validFlow = (value: Raw): PeriodFlow => ({
   period: value.period as Period,
   income: value.income as number,
   spending: value.spending as number,
@@ -37,13 +37,17 @@ const valid = (value: Raw): Overview => ({
   net: value.net as number,
   outcome: value.outcome as NetBalanceKind,
   savedPercentage: value.savedPercentage as number,
-  series: (value.series as Raw[]).map(flowOf),
+  series: (value.series as Raw[]).map(validFlow),
   totalIncome: value.totalIncome as number,
   totalSpending: value.totalSpending as number,
   totalNet: value.totalNet as number,
   range: value.range as PeriodSpan,
   ranges: value.ranges as RangeOption[],
 });
+
+export const PeriodFlow = {
+  valid: validFlow,
+};
 
 export const Overview = {
   valid: valid,

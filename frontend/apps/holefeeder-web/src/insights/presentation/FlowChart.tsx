@@ -6,7 +6,7 @@ import { Language } from '@/shared/i18n/language';
 import { translate } from '@/shared/i18n/translate';
 import { currency, toneColor } from '@/shared/presentation/tone';
 
-export type FlowPoint = { key: string; label: string; title: string; income: number; spending: number; net: number };
+export type FlowPoint = { key: string; label: string; title: string; income: number; spending: number; net: number | null };
 
 export type FlowTotals = { income: number; spending: number; net: number };
 
@@ -164,11 +164,21 @@ const Tooltip = ({ flow, left, width, testID }: { flow: FlowPoint; left: number;
       dashed
       testID={`${testID}-chart-tooltip-expenses`}
     />
-    <Typography data-testid={`${testID}-chart-tooltip-net`} sx={{ fontSize: 13, fontWeight: 600, color: toneColor[AmountTone.of(flow.net)] }}>
-      {netText(flow.net)}
-    </Typography>
+    {flow.net !== null && (
+      <Typography data-testid={`${testID}-chart-tooltip-net`} sx={{ fontSize: 13, fontWeight: 600, color: toneColor[AmountTone.of(flow.net)] }}>
+        {netText(flow.net)}
+      </Typography>
+    )}
   </Stack>
 );
+
+const labelCharacterWidth = 6.5;
+
+const labelStepFor = (series: FlowPoint[], plotWidth: number) => {
+  if (series.length < 2 || plotWidth === 0) return 1;
+  const longest = Math.max(...series.map((flow) => flow.label.length)) * labelCharacterWidth;
+  return Math.ceil((longest * 1.5) / (plotWidth / (series.length - 1)));
+};
 
 const Plot = ({ series, title, testID }: { series: FlowPoint[]; title: string; testID: string }) => {
   const { ref, width } = useWidth();
@@ -207,6 +217,7 @@ const Plot = ({ series, title, testID }: { series: FlowPoint[]; title: string; t
     event.preventDefault();
     setSelected((index) => move(index ?? last));
   };
+  const labelEvery = labelStepFor(series, plotWidth);
   const flow = selected === null ? undefined : series[selected];
 
   return (
@@ -272,20 +283,23 @@ const Plot = ({ series, title, testID }: { series: FlowPoint[]; title: string; t
           strokeDasharray="6 4"
           strokeLinejoin="round"
         />
-        {series.map((flow, index) => (
-          <text
-            key={flow.key}
-            data-testid={`${testID}-chart-x-label`}
-            x={x(index)}
-            y={height - 8}
-            textAnchor={index === 0 && series.length > 1 ? 'start' : index === series.length - 1 && series.length > 1 ? 'end' : 'middle'}
-            fontSize="12"
-            fill="currentColor"
-            fillOpacity="0.6"
-          >
-            {flow.label}
-          </text>
-        ))}
+        {series.map(
+          (flow, index) =>
+            (last - index) % labelEvery === 0 && (
+              <text
+                key={flow.key}
+                data-testid={`${testID}-chart-x-label`}
+                x={x(index)}
+                y={height - 8}
+                textAnchor={index === 0 && series.length > 1 ? 'start' : index === series.length - 1 && series.length > 1 ? 'end' : 'middle'}
+                fontSize="12"
+                fill="currentColor"
+                fillOpacity="0.6"
+              >
+                {flow.label}
+              </text>
+            )
+        )}
         {flow && selected !== null && (
           <g data-testid={`${testID}-chart-marker`} pointerEvents="none">
             <line x1={x(selected)} x2={x(selected)} y1={padding.top} y2={padding.top + plotHeight} stroke="currentColor" strokeOpacity="0.4" />
@@ -362,12 +376,14 @@ export const FlowChart = ({
   points,
   totals,
   controls,
+  note,
 }: {
   testID: string;
   title: string;
   points: FlowPoint[];
   totals: FlowTotals;
   controls: ReactNode;
+  note?: string;
 }) => (
   <Stack
     spacing={2}
@@ -389,6 +405,11 @@ export const FlowChart = ({
         color={toneColor[AmountTone.of(totals.net)]}
       />
     </Stack>
+    {note && (
+      <Typography data-testid={`${testID}-note`} sx={{ fontSize: 13, color: 'text.secondary' }}>
+        {note}
+      </Typography>
+    )}
     <Typography data-testid={`${testID}-chart-footnote`} sx={{ fontSize: 13, color: 'text.secondary' }}>
       {translate(tk.insights.chart.excludesTransfers)}
     </Typography>

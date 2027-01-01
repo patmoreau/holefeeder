@@ -412,6 +412,17 @@ export const en = {
       tooltipSaved: 'Saved {{amount}}',
       summary: 'Income above expenses in {{count}} of {{total}} periods',
     },
+    projection: {
+      title: 'Projection',
+      average: 'Average',
+      lastPeriod: 'Last period',
+      now: 'Now',
+      averageNote_one: 'Average of your last completed period: {{income}} income, {{expenses}} expenses per period',
+      averageNote_other: 'Average of your last {{count}} completed periods: {{income}} income, {{expenses}} expenses per period',
+      lastPeriodNote: 'Last completed period, {{period}}: {{income}} income, {{expenses}} expenses per period',
+      empty: 'Not enough history yet. Your projection will show once you complete a period.',
+      loadFailed: 'The projection could not be loaded.',
+    },
     range: {
       day_one: '{{count}} day',
       day_other: '{{count}} days',

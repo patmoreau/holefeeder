@@ -415,6 +415,18 @@ export const fr: TranslationStructure = {
       tooltipSaved: 'Épargné {{amount}}',
       summary: 'Revenus supérieurs aux dépenses dans {{count}} périodes sur {{total}}',
     },
+    projection: {
+      title: 'Projection',
+      average: 'Moyenne',
+      lastPeriod: 'Dernière période',
+      now: 'Auj.',
+      averageNote_one: 'Moyenne de votre dernière période terminée : {{income}} de revenus et {{expenses}} de dépenses par période',
+      averageNote_other:
+        'Moyenne de vos {{count}} dernières périodes terminées : {{income}} de revenus et {{expenses}} de dépenses par période',
+      lastPeriodNote: 'Dernière période terminée, {{period}} : {{income}} de revenus et {{expenses}} de dépenses par période',
+      empty: 'Pas encore assez d’historique. Votre projection s’affichera dès que vous aurez terminé une période.',
+      loadFailed: 'La projection n’a pas pu être chargée.',
+    },
     range: {
       day_one: '{{count}} jour',
       day_other: '{{count}} jours',

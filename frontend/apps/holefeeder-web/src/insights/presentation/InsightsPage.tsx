@@ -13,6 +13,7 @@ import { currency, toneColor, unsignedCurrency } from '@/shared/presentation/ton
 import { useOverview } from '../api/use-overview';
 import type { Overview } from '../domain/overview';
 import { IncomeExpenseChart } from './IncomeExpenseChart';
+import { ProjectionCard } from './ProjectionCard';
 import { useInsightsRange } from './use-insights-range';
 
 const heroText = { fontSize: 15, color: 'primary.contrastText' };
@@ -150,6 +151,7 @@ const Content = () => {
       <Section title={translate(tk.insights.chart.title)} testID="insights-chart-section">
         <IncomeExpenseChart overview={overview.value} periods={periods} onPeriodsChange={choose} />
       </Section>
+      <ProjectionCard />
       <Section title={translate(tk.insights.thisPeriod)} testID="insights-this-period">
         <Rows>
           <LinkRow
