@@ -2,25 +2,28 @@ import { LocalFormatter, Money, NetBalance, NetBalanceKinds, NetBalanceResult, S
 import { useTranslation } from 'react-i18next';
 import { tk } from '@/i18n/translations';
 import { AppColumn } from '@/shared/presentation/components/native/AppColumn';
+import { AppModifiers } from '@/shared/presentation/components/native/AppModifiers';
 import { AppRow } from '@/shared/presentation/components/native/AppRow';
 import { AppText } from '@/shared/presentation/components/native/AppText';
 import { useLocaleFormatter } from '@/shared/presentation/core/use-local-formatter';
 import { useTheme } from '@/shared/theme/core/use-theme';
 import { PeriodLabel } from '@/summary/core/period-label';
 import { PeriodTotals, SeriesTotals } from '@/summary/core/period-series';
+import { fontWeight } from '@/types/theme/design-tokens';
 import { IncomeExpenseChartView } from './IncomeExpenseChartView';
+
+const oneLine = [AppModifiers.singleLine, AppModifiers.shrinkToFit(0.6)];
 
 type Props = {
   series: PeriodTotals[];
   settings: Settings;
   totals: SeriesTotals;
-  totalLabels?: { income: string; expenses: string; net: string };
   projectedFrom?: number;
   accessibilitySummary: string;
   identifier: string;
 };
 
-export const IncomeExpenseFigures = ({ series, settings, totals, totalLabels, projectedFrom, accessibilitySummary, identifier }: Props) => {
+export const IncomeExpenseFigures = ({ series, settings, totals, projectedFrom, accessibilitySummary, identifier }: Props) => {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const { currentLocale, currencyCode } = useLocaleFormatter();
@@ -58,9 +61,11 @@ export const IncomeExpenseFigures = ({ series, settings, totals, totalLabels, pr
   });
 
   const total = (label: string, amount: string, color?: string) => (
-    <AppColumn alignment="start" spacing={2}>
-      <AppText variant="footnote">{label}</AppText>
-      <AppText variant="defaultSemiBold" textStyle={color ? { color } : undefined}>
+    <AppColumn alignment="start" spacing={2} modifiers={[AppModifiers.frame({ maxWidth: Infinity, alignment: 'leading' })]}>
+      <AppText variant="footnote" modifiers={oneLine}>
+        {label}
+      </AppText>
+      <AppText variant="defaultSemiBold" textStyle={color ? { color } : undefined} modifiers={oneLine}>
         {amount}
       </AppText>
     </AppColumn>
@@ -87,15 +92,22 @@ export const IncomeExpenseFigures = ({ series, settings, totals, totalLabels, pr
         identifier={identifier}
         style={{ height: 200 }}
       />
-      <AppRow spacing={16} alignment="start">
-        {total(totalLabels?.income ?? t(tk.insights.chart.income), currency(totals.gains))}
-        {total(totalLabels?.expenses ?? t(tk.insights.chart.expenses), currency(totals.expenses))}
-        {total(
-          totalLabels?.net ?? t(tk.insights.chart.net),
-          currency(Math.abs(totals.net)),
-          totals.net < 0 ? theme.colors.negative : totals.net > 0 ? theme.colors.positive : undefined
+      <AppColumn alignment="start" spacing={6}>
+        {projectedFrom !== undefined && (
+          <AppText variant="footnote" textStyle={{ color: theme.colors.primary, fontWeight: fontWeight.semiBold }}>
+            {t(tk.insights.projection.projected)}
+          </AppText>
         )}
-      </AppRow>
+        <AppRow spacing={12} alignment="start">
+          {total(t(tk.insights.chart.income), currency(totals.gains))}
+          {total(t(tk.insights.chart.expenses), currency(totals.expenses))}
+          {total(
+            t(tk.insights.chart.net),
+            currency(Math.abs(totals.net)),
+            totals.net < 0 ? theme.colors.negative : totals.net > 0 ? theme.colors.positive : undefined
+          )}
+        </AppRow>
+      </AppColumn>
     </>
   );
 };

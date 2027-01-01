@@ -141,6 +141,11 @@ internal struct IncomeExpenseChartSwiftUI: ExpoSwiftUI.View {
         .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
     }
 
+    private func endLabelPosition(_ value: Double, other: Double) -> AnnotationPosition {
+        let labelHeight = yUpperBound * 0.2
+        return value < other && other - value < labelHeight && value > labelHeight ? .bottom : .top
+    }
+
     private func endLabel(_ text: String, style: HierarchicalShapeStyle) -> some View {
         Text(text)
             .font(.caption2.weight(.semibold))
@@ -230,12 +235,12 @@ internal struct IncomeExpenseChartSwiftUI: ExpoSwiftUI.View {
             if selectedIndex == nil, let last = props.points.last {
                 PointMark(x: .value("Period", Double(lastIndex)), y: .value("Amount", last.income))
                     .opacity(0)
-                    .annotation(position: .top, alignment: .trailing, spacing: 6) {
+                    .annotation(position: endLabelPosition(last.income, other: last.expenses), alignment: .trailing, spacing: 6) {
                         endLabel(currency(last.income), style: .primary)
                     }
                 PointMark(x: .value("Period", Double(lastIndex)), y: .value("Amount", last.expenses))
                     .opacity(0)
-                    .annotation(position: .top, alignment: .trailing, spacing: 6) {
+                    .annotation(position: endLabelPosition(last.expenses, other: last.income), alignment: .trailing, spacing: 6) {
                         endLabel(currency(last.expenses), style: .secondary)
                     }
             }

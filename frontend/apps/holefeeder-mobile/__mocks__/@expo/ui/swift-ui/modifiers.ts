@@ -22,6 +22,7 @@ export const submitLabel = jest.fn((props) => props);
 export const keyboardType = jest.fn((props) => props);
 export const lineLimit = jest.fn((props) => props);
 export const lineSpacing = jest.fn((props) => props);
+export const minimumScaleFactor = jest.fn((props) => props);
 export const multilineTextAlignment = jest.fn((props) => props);
 export const onGeometryChange = jest.fn((props) => props);
 export const onSubmit = jest.fn((props) => props);

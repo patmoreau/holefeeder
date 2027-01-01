@@ -76,11 +76,6 @@ export const ProjectionCard = () => {
           projectedFrom={projection.history.length}
           settings={settings}
           totals={projection.totals}
-          totalLabels={{
-            income: t(tk.insights.projection.income),
-            expenses: t(tk.insights.projection.expenses),
-            net: t(tk.insights.projection.net),
-          }}
           accessibilitySummary={note}
           identifier="insights-projection-chart"
         />
