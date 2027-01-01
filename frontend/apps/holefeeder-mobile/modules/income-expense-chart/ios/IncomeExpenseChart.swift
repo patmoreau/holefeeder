@@ -38,6 +38,45 @@ internal final class IncomeExpenseChartProps: ExpoSwiftUI.ViewProps {
     @Field var identifier: String = ""
 }
 
+internal struct HoldAndDragArea: UIViewRepresentable {
+    let onMove: (CGPoint) -> Void
+    let onEnd: () -> Void
+
+    final class Coordinator: NSObject {
+        var area: HoldAndDragArea
+
+        init(_ area: HoldAndDragArea) {
+            self.area = area
+        }
+
+        @objc func handle(_ recognizer: UILongPressGestureRecognizer) {
+            switch recognizer.state {
+            case .began, .changed:
+                area.onMove(recognizer.location(in: recognizer.view))
+            default:
+                area.onEnd()
+            }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        let recognizer = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handle))
+        recognizer.minimumPressDuration = 0.2
+        view.addGestureRecognizer(recognizer)
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        context.coordinator.area = self
+    }
+}
+
 internal struct IncomeExpenseChartSwiftUI: ExpoSwiftUI.View {
     @ObservedObject var props: IncomeExpenseChartProps
     @State private var selectedIndex: Int?
@@ -212,20 +251,11 @@ internal struct IncomeExpenseChartSwiftUI: ExpoSwiftUI.View {
             GeometryReader { geometry in
                 let plot = geometry[proxy.plotAreaFrame]
                 ZStack(alignment: .topLeading) {
-                    Rectangle()
-                        .fill(.clear)
-                        .contentShape(Rectangle())
-                        .gesture(
-                            LongPressGesture(minimumDuration: 0.2)
-                                .sequenced(before: DragGesture(minimumDistance: 0))
-                                .onChanged { value in
-                                    if case .second(true, let drag?) = value {
-                                        select(atPlotX: drag.location.x - plot.origin.x, proxy: proxy)
-                                    }
-                                }
-                                .onEnded { _ in selectedIndex = nil }
-                        )
-                        .accessibilityHidden(true)
+                    HoldAndDragArea(
+                        onMove: { select(atPlotX: $0.x - plot.origin.x, proxy: proxy) },
+                        onEnd: { selectedIndex = nil }
+                    )
+                    .accessibilityHidden(true)
 
                     if let index = selectedIndex, props.points.indices.contains(index),
                        let x = proxy.position(forX: Double(index)) {
