@@ -3,6 +3,7 @@ import { aSettings } from '@holefeeder/shared/testkit';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { RepositoryContextForTest } from '@/shared/repositories/__tests__/RepositoryContextForTest';
+import { TodayContext } from '@/shared/today/presentation/TodayProvider';
 import { SummaryRepositoryInMemory } from '@/summary/__tests__/summary-repository-in-memory';
 import { usePeriodSeries } from '@/summary/presentation/core/use-period-series';
 
@@ -17,7 +18,9 @@ describe('usePeriodSeries', () => {
   const createHook = async () =>
     renderHook(() => usePeriodSeries(6), {
       wrapper: ({ children }: { children: React.ReactNode }) => (
-        <RepositoryContextForTest repositories={{ summaryRepository }}>{children}</RepositoryContextForTest>
+        <TodayContext.Provider value={DateOnly.valid('2026-11-10')}>
+          <RepositoryContextForTest repositories={{ summaryRepository }}>{children}</RepositoryContextForTest>
+        </TodayContext.Provider>
       ),
     });
 
@@ -57,14 +60,13 @@ describe('usePeriodSeries', () => {
       Result.success(aSettings({ effectiveDate: DateOnly.valid('2026-01-01'), intervalType: DateIntervalTypes.monthly, frequency: 1 }))
     );
     const { result, rerender } = await createHook();
-    await waitFor(() => expect(result.current).not.toBeLoading());
-    const monthly = result.current.isSuccess ? result.current.value : [];
+    await waitFor(() => expect(result.current.isSuccess && result.current.value[5].from).toEqual('2026-11-01'));
 
     mockUseSettings.mockReturnValue(
       Result.success(aSettings({ effectiveDate: DateOnly.valid('2026-01-02'), intervalType: DateIntervalTypes.weekly, frequency: 2 }))
     );
     await act(async () => rerender({}));
 
-    await waitFor(() => expect(result.current.isSuccess && result.current.value[5].from).not.toEqual(monthly[5].from));
+    await waitFor(() => expect(result.current.isSuccess && result.current.value[5].from).toEqual('2026-11-06'));
   });
 });
