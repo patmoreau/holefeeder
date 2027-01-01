@@ -70,17 +70,46 @@ public class GetProjectionUseCaseTests
     }
 
     [Fact]
-    public async Task HandleAsync_AccumulatesFromTheNextPeriodOn()
+    public async Task HandleAsync_RepeatsTheBaselineFromTheCurrentPeriodOn()
     {
         Earn(new DateOnly(2026, 10, 1), 1000m);
         Spend(new DateOnly(2026, 10, 2), 400.10m);
+        Spend(new DateOnly(2026, 11, 2), 50m);
 
         var result = await ProjectionAsync(ProjectionBaseline.LastPeriod, 3);
 
         result.Value.Series.Should().Equal(
+            new PeriodFlow(new Period(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30)), 1000m, 400.10m, 599.90m),
             new PeriodFlow(new Period(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)), 1000m, 400.10m, 599.90m),
-            new PeriodFlow(new Period(new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 31)), 2000m, 800.20m, 1199.80m),
-            new PeriodFlow(new Period(new DateOnly(2027, 2, 1), new DateOnly(2027, 2, 28)), 3000m, 1200.30m, 1799.70m));
+            new PeriodFlow(new Period(new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 31)), 1000m, 400.10m, 599.90m));
+    }
+
+    [Theory]
+    [InlineData("average")]
+    [InlineData("lastPeriod")]
+    public async Task HandleAsync_ListsTheCompletedPeriodsOldestFirst_WhateverTheBaseline(string baseline)
+    {
+        Earn(new DateOnly(2026, 7, 31), 5000m);
+        Earn(new DateOnly(2026, 8, 1), 100m);
+        Spend(new DateOnly(2026, 10, 31), 40m);
+        Spend(new DateOnly(2026, 11, 1), 999m);
+
+        var result = await ProjectionAsync(ProjectionBaseline.Create(baseline).Value, 3);
+
+        result.Value.History.Should().Equal(
+            new PeriodFlow(new Period(new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 31)), 100m, 0m, 100m),
+            new PeriodFlow(new Period(new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 30)), 0m, 0m, 0m),
+            new PeriodFlow(new Period(new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31)), 0m, 40m, -40m));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ListsTheHistoryFromTheFirstActivePeriod()
+    {
+        Earn(new DateOnly(2026, 9, 10), 100m);
+
+        var result = await ProjectionAsync(ProjectionBaseline.Average);
+
+        result.Value.History.Select(flow => flow.Period.Start).Should().Equal(new DateOnly(2026, 9, 1), new DateOnly(2026, 10, 1));
     }
 
     [Theory]
@@ -174,10 +203,10 @@ public class GetProjectionUseCaseTests
     }
 
     [Theory]
-    [InlineData("weekly", 2, "2026-10-25", "2026-11-07", "2026-11-22", "2026-12-05")]
-    [InlineData("yearly", 1, "2025-01-04", "2026-01-03", "2027-01-04", "2028-01-03")]
+    [InlineData("weekly", 2, "2026-10-25", "2026-11-07", "2026-11-08", "2026-11-21")]
+    [InlineData("yearly", 1, "2025-01-04", "2026-01-03", "2026-01-04", "2027-01-03")]
     public async Task HandleAsync_FollowsTheBudgetsPeriods(
-        string intervalType, int frequency, string lastStart, string lastEnd, string nextStart, string nextEnd)
+        string intervalType, int frequency, string lastStart, string lastEnd, string currentStart, string currentEnd)
     {
         _insights.Use(PeriodSettings.Valid(new DateOnly(2026, 1, 4), IntervalType.Valid(intervalType), frequency));
         Earn(Day(lastStart), 10m);
@@ -187,7 +216,7 @@ public class GetProjectionUseCaseTests
 
         result.Value.Income.Should().Be(30m);
         result.Value.LastCompletedPeriod.Should().Be(new Period(Day(lastStart), Day(lastEnd)));
-        result.Value.Series[0].Period.Should().Be(new Period(Day(nextStart), Day(nextEnd)));
+        result.Value.Series[0].Period.Should().Be(new Period(Day(currentStart), Day(currentEnd)));
     }
 
     [Fact]
@@ -200,7 +229,7 @@ public class GetProjectionUseCaseTests
 
         result.Value.Spending.Should().Be(12m);
         result.Value.Series.Select(flow => flow.Period.Start).Should().Equal(
-            new DateOnly(2026, 11, 11), new DateOnly(2026, 11, 12), new DateOnly(2026, 11, 13));
+            new DateOnly(2026, 11, 10), new DateOnly(2026, 11, 11), new DateOnly(2026, 11, 12));
     }
 
     [Fact]

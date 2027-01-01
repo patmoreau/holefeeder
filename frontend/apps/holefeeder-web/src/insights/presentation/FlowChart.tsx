@@ -6,9 +6,11 @@ import { Language } from '@/shared/i18n/language';
 import { translate } from '@/shared/i18n/translate';
 import { currency, toneColor } from '@/shared/presentation/tone';
 
-export type FlowPoint = { key: string; label: string; title: string; income: number; spending: number; net: number | null };
+export type FlowPoint = { key: string; label: string; title: string; income: number; spending: number; net: number };
 
 export type FlowTotals = { income: number; spending: number; net: number };
+
+export type FlowTotalLabels = { income: string; expenses: string; net: string };
 
 const visuallyHidden = {
   position: 'absolute',
@@ -164,11 +166,9 @@ const Tooltip = ({ flow, left, width, testID }: { flow: FlowPoint; left: number;
       dashed
       testID={`${testID}-chart-tooltip-expenses`}
     />
-    {flow.net !== null && (
-      <Typography data-testid={`${testID}-chart-tooltip-net`} sx={{ fontSize: 13, fontWeight: 600, color: toneColor[AmountTone.of(flow.net)] }}>
-        {netText(flow.net)}
-      </Typography>
-    )}
+    <Typography data-testid={`${testID}-chart-tooltip-net`} sx={{ fontSize: 13, fontWeight: 600, color: toneColor[AmountTone.of(flow.net)] }}>
+      {netText(flow.net)}
+    </Typography>
   </Stack>
 );
 
@@ -180,7 +180,25 @@ const labelStepFor = (series: FlowPoint[], plotWidth: number) => {
   return Math.ceil((longest * 1.5) / (plotWidth / (series.length - 1)));
 };
 
-const Plot = ({ series, title, testID }: { series: FlowPoint[]; title: string; testID: string }) => {
+const Projected = ({ left, width, height, testID }: { left: number; width: number; height: number; testID: string }) => (
+  <g data-testid={`${testID}-chart-projected`} pointerEvents="none" style={{ color: 'var(--mui-palette-primary-main)' }}>
+    <rect
+      data-testid={`${testID}-chart-projected-area`}
+      x={left}
+      y={padding.top}
+      width={width}
+      height={height}
+      fill="currentColor"
+      fillOpacity="0.08"
+    />
+    <line x1={left} x2={left} y1={padding.top} y2={padding.top + height} stroke="currentColor" strokeWidth="1.5" />
+    <text x={left + 8} y={padding.top + height - 10} fontSize="12" fontWeight="600" fill="currentColor">
+      {translate(tk.insights.projection.projected)}
+    </text>
+  </g>
+);
+
+const Plot = ({ series, title, testID, projectedFrom }: { series: FlowPoint[]; title: string; testID: string; projectedFrom?: number }) => {
   const { ref, width } = useWidth();
   const [selected, setSelected] = useState<number | null>(null);
   const last = series.length - 1;
@@ -256,6 +274,14 @@ const Plot = ({ series, title, testID }: { series: FlowPoint[]; title: string; t
             </text>
           </g>
         ))}
+        {projectedFrom !== undefined && (
+          <Projected
+            left={x(projectedFrom)}
+            width={Math.max(0, padding.left + plotWidth - x(projectedFrom))}
+            height={plotHeight}
+            testID={testID}
+          />
+        )}
         {bands.map((surplusBand, index) => (
           <polygon
             key={index}
@@ -350,23 +376,25 @@ const Total = ({ label, value, testID, color }: { label: string; value: number; 
 );
 
 const Table = ({ series, title, testID }: { series: FlowPoint[]; title: string; testID: string }) => (
-  <Box component="table" data-testid={`${testID}-chart-table`} aria-label={title} sx={visuallyHidden}>
-    <thead>
-      <tr>
-        <th scope="col" />
-        <th scope="col">{translate(tk.insights.chart.income)}</th>
-        <th scope="col">{translate(tk.insights.chart.expenses)}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {series.map((flow) => (
-        <tr key={flow.key}>
-          <th scope="row">{flow.label}</th>
-          <td>{currency(flow.income)}</td>
-          <td>{currency(flow.spending)}</td>
+  <Box sx={visuallyHidden}>
+    <table data-testid={`${testID}-chart-table`} aria-label={title}>
+      <thead>
+        <tr>
+          <th scope="col" />
+          <th scope="col">{translate(tk.insights.chart.income)}</th>
+          <th scope="col">{translate(tk.insights.chart.expenses)}</th>
         </tr>
-      ))}
-    </tbody>
+      </thead>
+      <tbody>
+        {series.map((flow) => (
+          <tr key={flow.key}>
+            <th scope="row">{flow.title}</th>
+            <td>{currency(flow.income)}</td>
+            <td>{currency(flow.spending)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </Box>
 );
 
@@ -377,6 +405,12 @@ export const FlowChart = ({
   totals,
   controls,
   note,
+  totalLabels = {
+    income: translate(tk.insights.chart.income),
+    expenses: translate(tk.insights.chart.expenses),
+    net: translate(tk.insights.chart.net),
+  },
+  projectedFrom,
 }: {
   testID: string;
   title: string;
@@ -384,6 +418,8 @@ export const FlowChart = ({
   totals: FlowTotals;
   controls: ReactNode;
   note?: string;
+  totalLabels?: FlowTotalLabels;
+  projectedFrom?: number;
 }) => (
   <Stack
     spacing={2}
@@ -394,16 +430,11 @@ export const FlowChart = ({
       <Legend testID={testID} />
       {controls}
     </Stack>
-    <Plot series={points} title={title} testID={testID} />
+    <Plot series={points} title={title} testID={testID} projectedFrom={projectedFrom} />
     <Stack direction="row" useFlexGap sx={{ gap: { xs: 2.5, md: 5 }, flexWrap: 'wrap' }}>
-      <Total label={translate(tk.insights.chart.income)} value={totals.income} testID={`${testID}-total-income`} />
-      <Total label={translate(tk.insights.chart.expenses)} value={totals.spending} testID={`${testID}-total-expenses`} />
-      <Total
-        label={translate(tk.insights.chart.net)}
-        value={totals.net}
-        testID={`${testID}-total-net`}
-        color={toneColor[AmountTone.of(totals.net)]}
-      />
+      <Total label={totalLabels.income} value={totals.income} testID={`${testID}-total-income`} />
+      <Total label={totalLabels.expenses} value={totals.spending} testID={`${testID}-total-expenses`} />
+      <Total label={totalLabels.net} value={totals.net} testID={`${testID}-total-net`} color={toneColor[AmountTone.of(totals.net)]} />
     </Stack>
     {note && (
       <Typography data-testid={`${testID}-note`} sx={{ fontSize: 13, color: 'text.secondary' }}>

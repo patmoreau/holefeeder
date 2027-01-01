@@ -151,8 +151,8 @@ period and the income vs expenses series behind the chart. The backend mirror of
 ## Insights Projection (backend — insights)
 
 `GET api/v2/insights/projection?periods=3|6|12&baseline=average|lastPeriod` — the web
-Projection card: where income and spending lead over the next periods if they stay as
-they were.
+Projection card: the past periods, then what the coming ones look like if income and
+spending stay as they were.
 
 **Rules:**
 
@@ -166,9 +166,12 @@ they were.
   shorter than N. From there on, a period with no transactions counts as 0.
 - **`income`**, **`spending`** and **`net`** are the baseline of one period, rounded to
   cents. The projection multiplies the rounded amounts, so the totals match them.
-- **`series`** holds the N periods after the current one, oldest first, each with the
-  income, spending and net **accumulated** since the start of the projection.
-  **`totalIncome`**, **`totalSpending`** and **`totalNet`** are those of the last one.
+- **`history`** holds the last N completed periods with their real amounts, oldest
+  first, whatever the baseline. It starts at the first period with income or spending.
+- **`series`** holds the N projected periods, oldest first, **starting with the current
+  one**, each with the baseline amounts. What the current period really holds so far is
+  not shown, as it would look like a drop.
+- **`totalIncome`**, **`totalSpending`** and **`totalNet`** sum the projected periods.
 - **`baselinePeriods`** is how many completed periods the baseline covers; **0** means
   there is no completed period since the first activity, so nothing to project from.
   **`lastCompletedPeriod`** is the period before the current one.

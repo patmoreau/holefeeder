@@ -4,6 +4,7 @@ import { translate } from '@/shared/i18n/translate';
 import { Section } from '@/shared/presentation/Section';
 import { currency } from '@/shared/presentation/tone';
 import { useProjection } from '../api/use-projection';
+import type { PeriodFlow } from '../domain/overview';
 import { type Projection, type ProjectionBaseline, ProjectionBaselines } from '../domain/projection';
 import { ChoiceSwitch } from './ChoiceSwitch';
 import { flowPointOf } from './flow-point';
@@ -12,9 +13,9 @@ import { longPeriodLabel } from './period-label';
 import { rangeChoices } from './range-choices';
 import { useProjectionChoices } from './use-projection-choices';
 
-const now = (): FlowPoint => {
-  const label = translate(tk.insights.projection.now);
-  return { key: 'now', label: label, title: label, income: 0, spending: 0, net: null };
+const projectedPointOf = (flow: PeriodFlow): FlowPoint => {
+  const point = flowPointOf(flow);
+  return { ...point, title: translate(tk.insights.projection.projectedPeriod, { period: point.title }) };
 };
 
 const noteOf = (projection: Projection, baseline: ProjectionBaseline) => {
@@ -51,14 +52,20 @@ const Content = () => {
       </Typography>
     );
 
-  const { series, ranges, totalIncome, totalSpending, totalNet } = projection.value;
+  const { history, series, ranges, totalIncome, totalSpending, totalNet } = projection.value;
 
   return (
     <FlowChart
       testID="insights-projection"
       title={translate(tk.insights.projection.title)}
-      points={[now(), ...series.map(flowPointOf)]}
+      points={[...history.map(flowPointOf), ...series.map(projectedPointOf)]}
+      projectedFrom={history.length}
       totals={{ income: totalIncome, spending: totalSpending, net: totalNet }}
+      totalLabels={{
+        income: translate(tk.insights.projection.income),
+        expenses: translate(tk.insights.projection.expenses),
+        net: translate(tk.insights.projection.net),
+      }}
       note={noteOf(projection.value, baseline)}
       controls={
         <Stack direction={{ xs: 'column', md: 'row' }} useFlexGap sx={{ gap: 1.5, width: { xs: '100%', md: 'auto' } }}>

@@ -25,7 +25,7 @@ public class GetProjectionComponent(ServerForTest server, ITestOutputHelper test
             .And("the user earned and spent over the last three completed months", TheUserEarnedAndSpent)
             .And("another user earned and spent too", AnotherUserEarnedAndSpent)
             .When("the user gets the projection of three periods", () => GettingTheProjection("periods=3"))
-            .Then<HttpResponseMessage>("the average is accumulated over the next three periods", TheAverageIsAccumulated)
+            .Then<HttpResponseMessage>("the average is projected from the current period on", TheAverageIsProjected)
             .PlayAsync();
 
     [Fact]
@@ -84,7 +84,7 @@ public class GetProjectionComponent(ServerForTest server, ITestOutputHelper test
         return await client.GetAsync(new Uri($"/api/v2/insights/projection?{query}&asOfDate=2026-11-15", UriKind.Relative));
     }
 
-    private static async Task TheAverageIsAccumulated(Ensure<HttpResponseMessage> response)
+    private static async Task TheAverageIsProjected(Ensure<HttpResponseMessage> response)
     {
         response.Should().BeValid();
         response.Value.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -93,9 +93,14 @@ public class GetProjectionComponent(ServerForTest server, ITestOutputHelper test
             new ProjectionJson(
                 3, MonthOf(new DateOnly(2026, 10, 1)), 2000m, 1600m, 400m,
                 [
+                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 8, 1)), 3000m, 0m, 3000m),
+                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 9, 1)), 0m, 1500m, -1500m),
+                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 10, 1)), 3000m, 3300m, -300m)
+                ],
+                [
+                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 11, 1)), 2000m, 1600m, 400m),
                     new PeriodFlowJson(MonthOf(new DateOnly(2026, 12, 1)), 2000m, 1600m, 400m),
-                    new PeriodFlowJson(MonthOf(new DateOnly(2027, 1, 1)), 4000m, 3200m, 800m),
-                    new PeriodFlowJson(MonthOf(new DateOnly(2027, 2, 1)), 6000m, 4800m, 1200m)
+                    new PeriodFlowJson(MonthOf(new DateOnly(2027, 1, 1)), 2000m, 1600m, 400m)
                 ],
                 6000m, 4800m, 1200m,
                 [new RangeOptionJson(3, new RangeJson("month", 3)), new RangeOptionJson(6, new RangeJson("month", 6)), new RangeOptionJson(12, new RangeJson("year", 1))]),
@@ -128,6 +133,7 @@ public class GetProjectionComponent(ServerForTest server, ITestOutputHelper test
         decimal Income,
         decimal Spending,
         decimal Net,
+        IReadOnlyList<PeriodFlowJson> History,
         IReadOnlyList<PeriodFlowJson> Series,
         decimal TotalIncome,
         decimal TotalSpending,

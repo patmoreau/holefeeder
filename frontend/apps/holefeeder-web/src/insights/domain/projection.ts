@@ -18,6 +18,7 @@ export type Projection = {
   income: number;
   spending: number;
   net: number;
+  history: PeriodFlow[];
   series: PeriodFlow[];
   totalIncome: number;
   totalSpending: number;
@@ -33,6 +34,7 @@ const valid = (value: Raw): Projection => ({
   income: value.income as number,
   spending: value.spending as number,
   net: value.net as number,
+  history: (value.history as Raw[]).map(PeriodFlow.valid),
   series: (value.series as Raw[]).map(PeriodFlow.valid),
   totalIncome: value.totalIncome as number,
   totalSpending: value.totalSpending as number,
