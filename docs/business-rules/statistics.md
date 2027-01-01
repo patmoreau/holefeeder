@@ -148,6 +148,34 @@ period and the income vs expenses series behind the chart. The backend mirror of
 - **`ranges`** describes every offered count (3, 6, 12) the same way, for the
   client's range switch.
 
+## Insights Projection (backend — insights)
+
+`GET api/v2/insights/projection?periods=3|6|12&baseline=average|lastPeriod` — the web
+Projection card: where income and spending lead over the next periods if they stay as
+they were.
+
+**Rules:**
+
+- Only **non-system** categories count, so transfers are excluded.
+- **`baseline`** is `average` (default), the mean of the last N completed periods, N
+  being the projected **`periods`** (default 6), or `lastPeriod`, the last completed
+  period alone. Any other value of either is rejected with 400.
+- The current period is unfinished, so it is never part of the baseline; neither are
+  future transactions.
+- The average starts at the first period with income or spending when the history is
+  shorter than N. From there on, a period with no transactions counts as 0.
+- **`income`**, **`spending`** and **`net`** are the baseline of one period, rounded to
+  cents. The projection multiplies the rounded amounts, so the totals match them.
+- **`series`** holds the N periods after the current one, oldest first, each with the
+  income, spending and net **accumulated** since the start of the projection.
+  **`totalIncome`**, **`totalSpending`** and **`totalNet`** are those of the last one.
+- **`baselinePeriods`** is how many completed periods the baseline covers; **0** means
+  there is no completed period since the first activity, so nothing to project from.
+  **`lastCompletedPeriod`** is the period before the current one.
+- Periods follow the user's settings; a `oneTime` budget steps one day at a time.
+- **`ranges`** describes the offered counts as in the
+  [Insights Overview](#insights-overview-backend--insights).
+
 ---
 
 ## Category Spending (mobile insight)

@@ -1,9 +1,11 @@
 using Holefeeder.Service.Insights.Api.GetIncome;
 using Holefeeder.Service.Insights.Api.GetOverview;
+using Holefeeder.Service.Insights.Api.GetProjection;
 using Holefeeder.Service.Insights.Api.GetSpending;
 using Holefeeder.Service.Insights.Core;
 using Holefeeder.Service.Insights.Core.GetIncome;
 using Holefeeder.Service.Insights.Core.GetOverview;
+using Holefeeder.Service.Insights.Core.GetProjection;
 using Holefeeder.Service.Insights.Core.GetSpending;
 using Holefeeder.Service.Insights.Persistence;
 
@@ -20,11 +22,13 @@ internal static class Insights
             .AddScoped<IInsights, InsightsInDatabase>()
             .AddScoped<GetSpendingUseCase>()
             .AddScoped<GetIncomeUseCase>()
-            .AddScoped<GetOverviewUseCase>();
+            .AddScoped<GetOverviewUseCase>()
+            .AddScoped<GetProjectionUseCase>();
     }
 
     public static IEndpointRouteBuilder MapInsightsEndpoints(this IEndpointRouteBuilder app) =>
         app.MapGetSpending()
             .MapGetIncome()
-            .MapGetOverview();
+            .MapGetOverview()
+            .MapGetProjection();
 }
