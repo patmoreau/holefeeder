@@ -230,6 +230,8 @@ whether it needs attention.
   exactly used budget reads 100%.
 - The dashboard lists the 3 most used categories whose status is `watch`, `used`,
   `overExpected` or `over`, and nothing when there are none.
+- The purchase form previews an expense dated in the current period on its category's
+  budget, as if it were already spent. It informs only: saving is never blocked.
 
 ## Category Income (mobile insight)
 

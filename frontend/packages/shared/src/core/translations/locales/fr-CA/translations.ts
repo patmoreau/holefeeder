@@ -124,6 +124,13 @@ export const fr: TranslationStructure = {
     daysLeft_other: '{{count}} jours restants.',
     lastDay: 'Dernier jour de la période.',
     markerNote: 'Le trait vertical indique où en est la période. Une barre qui le dépasse avance plus vite que le temps.',
+    purchase: {
+      leaves: 'Il restera {{amount}} après cet achat',
+      usesAll: 'Cet achat utilise le reste du budget',
+      exceeds: 'Cet achat dépasse le budget de {{amount}}',
+      exceedsMore: 'Dépassé de {{amount}} après cet achat',
+      leftBefore: 'Il reste {{amount}} sur {{budget}} avant cet achat',
+    },
   },
   categoryEdit: {
     title: 'Modifier la catégorie',

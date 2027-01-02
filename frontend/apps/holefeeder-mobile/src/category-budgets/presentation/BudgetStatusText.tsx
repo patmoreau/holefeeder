@@ -1,6 +1,5 @@
 import { LocalFormatter } from '@holefeeder/shared/core';
 import { useTranslation } from 'react-i18next';
-import { CategoryBudget } from '@/category-budgets/core/category-budget';
 import { AppModifiers } from '@/shared/presentation/components/native/AppModifiers';
 import { AppText, type ThemedTextVariant } from '@/shared/presentation/components/native/AppText';
 import { useLocaleFormatter } from '@/shared/presentation/core/use-local-formatter';
@@ -8,13 +7,13 @@ import { useTheme } from '@/shared/theme/core/use-theme';
 import { fontWeight } from '@/types/theme/design-tokens';
 import { type BudgetTone, BudgetLabel } from './core/budget-label';
 
-type Props = { budget: CategoryBudget; variant?: ThemedTextVariant };
+type Props = { label: BudgetLabel; variant?: ThemedTextVariant };
 
-export const BudgetStatusText = ({ budget, variant = 'footnote' }: Props) => {
+export const BudgetStatusText = ({ label, variant = 'footnote' }: Props) => {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const { currentLocale, currencyCode } = useLocaleFormatter();
-  const { key, amount, tone } = BudgetLabel.of(budget);
+  const { key, amount, tone } = label;
 
   const colors: Record<BudgetTone, string> = {
     positive: theme.colors.positive,

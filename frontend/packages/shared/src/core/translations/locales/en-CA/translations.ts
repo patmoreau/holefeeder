@@ -122,6 +122,13 @@ export const en = {
     daysLeft_other: '{{count}} days left.',
     lastDay: 'Last day of the period.',
     markerNote: 'The vertical line shows how far along the period is. A bar past it is moving faster than time.',
+    purchase: {
+      leaves: '{{amount}} left after this purchase',
+      usesAll: 'This purchase uses the rest of the budget',
+      exceeds: 'This purchase goes over the budget by {{amount}}',
+      exceedsMore: 'Over by {{amount}} after this purchase',
+      leftBefore: '{{amount}} left of {{budget}} before this purchase',
+    },
   },
   categoryEdit: {
     title: 'Edit Category',

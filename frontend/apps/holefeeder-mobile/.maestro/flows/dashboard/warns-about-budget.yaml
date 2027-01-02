@@ -41,6 +41,28 @@ tags:
           timeout: 20000
 - takeScreenshot: dashboard-budget-to-watch
 
+# The purchase form says so before the next purchase is saved.
+- openLink: holefeeder:///Purchase
+- extendedWaitUntil:
+    visible:
+      id: 'purchase-budget-note'
+    timeout: 20000
+- inputText: '3500'
+- assertVisible:
+    id: 'amount-field'
+    text: '35[.,]00'
+- takeScreenshot: purchase-budget-note
+- tapOn: '^(Income|Revenu)$'
+- assertNotVisible:
+    id: 'purchase-budget-note'
+- tapOn:
+    id: 'purchase-back-button'
+- tapOn: '^(Discard|Annuler)$'
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 20000
+
 - tapOn:
     id: 'dashboard-budget-to-watch'
     index: 0

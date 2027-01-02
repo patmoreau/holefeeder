@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Account } from '@/accounts/core/account';
 import { Category } from '@/flows/core/categories/category';
 import { Tag } from '@/flows/core/flows/tag';
+import { type ExpenseNote } from '@/flows/presentation/purchase/core/expense-note';
 import { PurchaseType } from '@/flows/presentation/purchase/core/purchase-form-data';
 import { usePurchaseForm } from '@/flows/presentation/purchase/core/use-purchase-form';
 import { AccountField } from '@/flows/presentation/shared/components/AccountField';
@@ -17,9 +18,10 @@ type Props = {
   accounts: Account[];
   categories: Category[];
   tags: Tag[];
+  ExpenseNote?: ExpenseNote;
 };
 
-export function BasicSection({ accounts, categories, tags }: Props) {
+export function BasicSection({ accounts, categories, tags, ExpenseNote }: Props) {
   const { t } = useTranslation();
   const { formData, updateFormField } = usePurchaseForm();
 
@@ -47,6 +49,9 @@ export function BasicSection({ accounts, categories, tags }: Props) {
         onSelectAccount={updateSourceAccount}
       />
       <CategoryField categories={categories} selectedCategory={formData.category} onSelectCategory={updateCategory} variant={variant} />
+      {ExpenseNote && formData.purchaseType === PurchaseType.expense && (
+        <ExpenseNote categoryId={formData.category.id} date={formData.date} amount={formData.amount} />
+      )}
       <TagList tags={tags} selected={selectedTags} onChange={updateTags} categoryId={formData.category.id} />
       <DescriptionField description={formData.description} onDescriptionChange={updateDescription} />
     </AppFieldSection>

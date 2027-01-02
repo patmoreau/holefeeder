@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CategoryBudget } from '@/category-budgets/core/category-budget';
 import { BudgetBarView } from '@/category-budgets/presentation/BudgetBarView';
 import { BudgetStatusText } from '@/category-budgets/presentation/BudgetStatusText';
+import { BudgetLabel } from '@/category-budgets/presentation/core/budget-label';
 import { tk } from '@/i18n/translations';
 import { AppColumn } from '@/shared/presentation/components/native/AppColumn';
 import { AppIcon } from '@/shared/presentation/components/native/AppIcon';
@@ -62,7 +63,7 @@ export const CategorySpendingCard = ({ item, budget }: CategorySpendingCardProps
       </AppRow>
       <BudgetBarView budget={budget} />
       <AppRow spacing={8} alignment="center">
-        <BudgetStatusText budget={budget} />
+        <BudgetStatusText label={BudgetLabel.of(budget)} />
         <AppSpacer flexible />
         <AppText variant="footnote">{LocalFormatter.percent(budget.usedPercentage, currentLocale)}</AppText>
       </AppRow>

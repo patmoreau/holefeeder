@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PendingPayment } from '@/flows/core/pending-payments/pending-payment';
 import { usePendingPayments } from '@/flows/presentation/pending-payments/core/use-pending-payments';
+import { type ExpenseNote } from '@/flows/presentation/purchase/core/expense-note';
 import { PurchaseFormDefaults, PurchaseFormDefaultsErrors } from '@/flows/presentation/purchase/core/purchase-form-defaults';
 import { PurchaseFormProvider, validatePurchaseForm } from '@/flows/presentation/purchase/core/use-purchase-form';
 import { PurchaseForm } from '@/flows/presentation/purchase/PurchaseForm';
@@ -33,7 +34,7 @@ const createStyles = (theme: Theme) => ({
   },
 });
 
-const PurchaseScreen = () => {
+const PurchaseScreen = ({ ExpenseNote }: { ExpenseNote?: ExpenseNote }) => {
   logger.debug('Rendering PurchaseScreen');
   const { accountId, pendingPaymentId } = useLocalSearchParams<{ accountId?: string; pendingPaymentId?: string }>();
   const { pendingPaymentRepository } = useRepositories();
@@ -113,7 +114,7 @@ const PurchaseScreen = () => {
   return (
     <AppScreen testID="purchase-screen">
       <PurchaseFormProvider initialValue={initialData.value} validate={validatePurchaseForm} validateOnChange>
-        <PurchaseForm accounts={accounts!} categories={categories!} tags={tags!} />
+        <PurchaseForm accounts={accounts!} categories={categories!} tags={tags!} ExpenseNote={ExpenseNote} />
       </PurchaseFormProvider>
       <AppErrorSheet {...errors} />
     </AppScreen>

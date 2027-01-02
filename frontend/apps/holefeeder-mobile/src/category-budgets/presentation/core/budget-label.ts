@@ -4,7 +4,9 @@ import { tk } from '@/i18n/translations';
 
 export type BudgetTone = 'positive' | 'warning' | 'negative';
 
-const describe: Record<BudgetStatus, (budget: CategoryBudget) => { key: string; amount: Money; tone: BudgetTone }> = {
+export type BudgetLabel = { key: string; amount: Money; tone: BudgetTone };
+
+const describe: Record<BudgetStatus, (budget: CategoryBudget) => BudgetLabel> = {
   onTrack: (budget) => ({ key: tk.categoryBudgets.left, amount: budget.remainingAmount, tone: 'positive' }),
   watch: (budget) => ({ key: tk.categoryBudgets.left, amount: budget.remainingAmount, tone: 'warning' }),
   used: () => ({ key: tk.categoryBudgets.used, amount: Money.ZERO, tone: 'warning' }),
@@ -12,6 +14,6 @@ const describe: Record<BudgetStatus, (budget: CategoryBudget) => { key: string; 
   over: (budget) => ({ key: tk.categoryBudgets.over, amount: budget.excessAmount, tone: 'negative' }),
 };
 
-const of = (budget: CategoryBudget) => describe[budget.status](budget);
+const of = (budget: CategoryBudget): BudgetLabel => describe[budget.status](budget);
 
 export const BudgetLabel = { of: of } as const;
