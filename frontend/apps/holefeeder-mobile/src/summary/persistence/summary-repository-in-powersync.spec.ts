@@ -1,4 +1,4 @@
-import { type AsyncResult, DateIntervalTypes, Money, today, withDate } from '@holefeeder/shared/core';
+import { type AsyncResult, DateIntervalTypes, DateOnly, Money, Settings, today, withDate } from '@holefeeder/shared/core';
 import { aSettings } from '@holefeeder/shared/testkit';
 import { waitFor } from '@testing-library/react-native';
 import { startOfMonth } from 'date-fns';
@@ -7,6 +7,8 @@ import { aCategory } from '@/flows/core/categories/__tests__/category-for-test';
 import { aTransaction } from '@/flows/core/flows/__tests__/transaction-for-test';
 import { System } from '@/shared/core/system';
 import { DatabaseForTest, setupDatabaseForTest } from '@/shared/persistence/__tests__/database-for-test';
+import { PeriodSeries } from '@/summary/core/period-series';
+import { SummaryData } from '@/summary/core/summary-data';
 import { SummaryRepositoryInPowersync } from './summary-repository-in-powersync';
 
 describe('SummaryRepositoryInPowersync', () => {
@@ -165,6 +167,87 @@ describe('SummaryRepositoryInPowersync', () => {
       expect(result).toBeSuccessWithValue([]);
 
       unsubscribe();
+    });
+
+    describe('split by budget period', () => {
+      const d = (value: string) => DateOnly.valid(value);
+
+      const expensesByPeriod = async (settings: Settings, asOf: string, count: number, spent: [string, number][]) => {
+        const account = await anAccount({ type: 'checking' }).store(db);
+        const category = await aCategory({ name: 'food', type: 'expense' }).store(db);
+        for (const [date, amount] of spent) {
+          await aTransaction({ date: d(date), accountId: account.id, categoryId: category.id, amount: Money.valid(amount) }).store(db);
+        }
+
+        let result: AsyncResult<SummaryData[]> | undefined;
+        const unsubscribe = SummaryRepositoryInPowersync(db).watch((data) => {
+          result = data;
+        }, settings);
+        await waitFor(() => expect(result?.isSuccess).toBe(true));
+        unsubscribe();
+
+        const data = result!.isSuccess ? result!.value : [];
+        return PeriodSeries.of(data, settings, d(asOf), count).map(({ from, to, expenses }) => [from, to, expenses]);
+      };
+
+      it('keeps both sides of a period start that falls in the middle of a month apart', async () => {
+        const fromThe15th = aSettings({ effectiveDate: d('2026-01-15'), intervalType: DateIntervalTypes.monthly, frequency: 1 });
+
+        const periods = await expensesByPeriod(fromThe15th, '2026-10-20', 2, [
+          ['2026-10-03', 100],
+          ['2026-10-14', 20],
+          ['2026-10-15', 3],
+          ['2026-10-20', 0.4],
+        ]);
+
+        expect(periods).toEqual([
+          ['2026-09-15', '2026-10-14', 120],
+          ['2026-10-15', '2026-11-14', 3.4],
+        ]);
+      });
+
+      it('keeps the two-week periods around the budget start apart', async () => {
+        const biweekly = aSettings({ effectiveDate: d('2026-10-09'), intervalType: DateIntervalTypes.weekly, frequency: 2 });
+
+        const periods = await expensesByPeriod(biweekly, '2026-10-10', 2, [
+          ['2026-10-01', 100],
+          ['2026-10-10', 3],
+        ]);
+
+        expect(periods).toEqual([
+          ['2026-09-25', '2026-10-08', 100],
+          ['2026-10-09', '2026-10-22', 3],
+        ]);
+      });
+
+      it('keeps the quarters around the budget start apart', async () => {
+        const quarterly = aSettings({ effectiveDate: d('2026-10-01'), intervalType: DateIntervalTypes.monthly, frequency: 3 });
+
+        const periods = await expensesByPeriod(quarterly, '2026-10-10', 2, [
+          ['2026-09-05', 100],
+          ['2026-10-10', 3],
+        ]);
+
+        expect(periods).toEqual([
+          ['2026-07-01', '2026-09-30', 100],
+          ['2026-10-01', '2026-12-31', 3],
+        ]);
+      });
+
+      it('adds up a budget that starts on the first of the month', async () => {
+        const monthly = aSettings({ effectiveDate: d('2026-01-01'), intervalType: DateIntervalTypes.monthly, frequency: 1 });
+
+        const periods = await expensesByPeriod(monthly, '2026-10-20', 2, [
+          ['2026-09-30', 100],
+          ['2026-10-01', 3],
+          ['2026-10-31', 0.4],
+        ]);
+
+        expect(periods).toEqual([
+          ['2026-09-01', '2026-09-30', 100],
+          ['2026-10-01', '2026-10-31', 3.4],
+        ]);
+      });
     });
 
     it('handles database errors', async () => {
