@@ -1,4 +1,5 @@
 import { tk } from '@holefeeder/shared/core';
+import { useCategoryBudgets } from '@/shared/api/use-category-budgets';
 import { useSpending } from '../api/use-spending';
 import { BreakdownPage, type BreakdownKind } from './BreakdownPage';
 
@@ -13,6 +14,7 @@ const spending: BreakdownKind = {
   higherIsGood: false,
   combinable: true,
   useBreakdown: useSpending,
+  useBudgets: useCategoryBudgets,
 };
 
 export const SpendingPage = () => <BreakdownPage kind={spending} />;

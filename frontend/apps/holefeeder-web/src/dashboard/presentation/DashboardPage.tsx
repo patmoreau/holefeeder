@@ -7,6 +7,7 @@ import { DashboardToast } from '@/shared/presentation/DashboardToast';
 import { NewTransactionFlyout } from '@/shared/presentation/NewTransactionFlyout';
 import { AccountsSection } from './AccountsSection';
 import { AddAccountFlyout } from './AddAccountFlyout';
+import { BudgetsToWatchSection } from './BudgetsToWatchSection';
 import { RecentTransactionsSection } from './RecentTransactionsSection';
 import { SpendingHero } from './SpendingHero';
 import { UpcomingFlowsSection } from './UpcomingFlowsSection';
@@ -47,6 +48,8 @@ export const DashboardPage = () => {
         </Stack>
 
         <SpendingHero />
+
+        <BudgetsToWatchSection />
 
         <AccountsSection onAddAccount={() => setAddingAccount(true)} />
 

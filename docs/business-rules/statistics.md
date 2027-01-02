@@ -204,7 +204,7 @@ spend per previous period.
 - `avgAmount` is rounded to whole cents in SQL; all amounts cross the boundary as
   `Money`.
 
-## Category Budget Tracking (mobile)
+## Category Budget Tracking
 
 Per budgeted expense category: how much of its budget the current period has used, and
 whether it needs attention.
@@ -232,7 +232,7 @@ whether it needs attention.
   `overExpected` or `over`, and nothing when there are none.
 - The purchase form previews an expense dated in the current period on its category's
   budget, as if it were already spent. It informs only: saving is never blocked.
-- Budget warnings are notifications, off until turned on in Settings. Each category sends
+- Budget warnings (mobile only) are notifications, off until turned on in Settings. Each category sends
   at most one per level and period: `watch` covers the `watch`, `used` and `overExpected`
   statuses, `over` covers `over`. Once `over` was sent, `watch` is no longer sent for that
   period. They are sent only while the app runs.

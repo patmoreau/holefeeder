@@ -11,6 +11,7 @@ import { isAmountInput } from './amount-input';
 import type { Notify } from './DashboardToast';
 import { EmptyList } from './EmptyList';
 import { ListSkeleton } from './ListSkeleton';
+import { PurchaseBudgetNote } from './PurchaseBudgetNote';
 import { isRepeatDraftValid, type RepeatDraft, RepeatField } from './RepeatField';
 import { TagsField } from './TagsField';
 import { AccountSelect, AmountField, CategorySelect, FlyoutFooter, type TransactionType, TransactionTypeToggle } from './TransactionFields';
@@ -154,6 +155,9 @@ const NewTransactionForm = ({ options, accountId: preselectedAccountId, onClose,
           </Alert>
         ) : (
           <CategorySelect testID="new-transaction-category" categories={categories} value={categoryId} onChange={setCategoryId} />
+        )}
+        {type === 'expense' && date !== '' && categoryId !== '' && (
+          <PurchaseBudgetNote categoryId={categoryId} date={date} amount={validAmount ? amount : '0'} />
         )}
         {!transfer && categoryId !== '' && <TagsField testID="new-transaction" categoryId={categoryId} tags={tags} onChange={setTags} />}
         <TextField

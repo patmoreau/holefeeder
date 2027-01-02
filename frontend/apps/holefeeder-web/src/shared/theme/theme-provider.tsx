@@ -6,6 +6,7 @@ const muiPalette = (palette: Palette) => ({
   primary: { main: palette.primary, contrastText: palette.primaryText },
   success: { main: palette.positive, light: palette.positiveBackground },
   error: { main: palette.negative, light: palette.negativeBackground },
+  warning: { main: palette.warning, light: palette.secondary },
   background: { default: palette.background, paper: palette.secondaryBackground },
   text: { primary: palette.text, secondary: palette.secondaryText },
   divider: palette.separator,

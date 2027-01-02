@@ -13,6 +13,7 @@ const income: BreakdownKind = {
   higherIsGood: true,
   combinable: false,
   useBreakdown: useIncome,
+  useBudgets: () => null,
 };
 
 export const IncomePage = () => <BreakdownPage kind={income} />;

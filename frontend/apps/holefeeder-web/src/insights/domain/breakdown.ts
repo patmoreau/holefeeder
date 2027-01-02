@@ -1,21 +1,11 @@
 import type { DateOnly } from '@holefeeder/shared/core';
 
-export const BudgetStatuses = {
-  none: 'none',
-  under: 'under',
-  over: 'over',
-} as const;
-
-export type BudgetStatus = (typeof BudgetStatuses)[keyof typeof BudgetStatuses];
-
 export type TagAmount = { tag: string; amount: number };
 
 export type CategoryBreakdown = {
   id: string;
   name: string;
   color: string;
-  budgetStatus: BudgetStatus;
-  budgetPercentage: number;
   amount: number;
   average: number;
   tags: TagAmount[];
@@ -40,8 +30,6 @@ const categoryOf = (value: Raw): CategoryBreakdown => ({
   id: value.id as string,
   name: value.name as string,
   color: value.color as string,
-  budgetStatus: value.budgetStatus as BudgetStatus,
-  budgetPercentage: value.budgetPercentage as number,
   amount: value.amount as number,
   average: value.average as number,
   tags: (value.tags as Raw[]).map(tagAmountOf),

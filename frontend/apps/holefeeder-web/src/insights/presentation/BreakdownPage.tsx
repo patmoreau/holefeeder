@@ -1,14 +1,15 @@
-import { LocalFormatter, AmountTone, tk } from '@holefeeder/shared/core';
+import { AmountTone, tk } from '@holefeeder/shared/core';
 import { type AsyncResult } from '@holefeeder/shared/core';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { Alert, Box, FormControlLabel, IconButton, ListItem, Skeleton, Stack, Switch, Typography } from '@mui/material';
 import { createContext, type ReactNode, useContext, useState } from 'react';
 import { Link } from 'react-router';
-import { Language } from '@/shared/i18n/language';
+import { type CurrentBudgets } from '@/shared/domain/category-budget';
 import { translate } from '@/shared/i18n/translate';
+import { BudgetPeriodNote, BudgetProgress } from '@/shared/presentation/BudgetProgress';
 import { Rows, Section } from '@/shared/presentation/Section';
 import { currency, toneColor } from '@/shared/presentation/tone';
-import { type Breakdown, type BudgetStatus, type CategoryBreakdown, type TagBreakdown } from '../domain/breakdown';
+import { type Breakdown, type CategoryBreakdown, type TagBreakdown } from '../domain/breakdown';
 
 export type BreakdownKind = {
   testID: string;
@@ -21,6 +22,7 @@ export type BreakdownKind = {
   higherIsGood: boolean;
   combinable: boolean;
   useBreakdown: () => AsyncResult<Breakdown>;
+  useBudgets: () => AsyncResult<CurrentBudgets> | null;
 };
 
 const KindContext = createContext<BreakdownKind | null>(null);
@@ -29,7 +31,9 @@ const useKind = () => useContext(KindContext)!;
 
 const heroText = { fontSize: 15, color: 'primary.contrastText' };
 
-const budgetTone: Record<BudgetStatus, AmountTone> = { none: 'neutral', under: 'positive', over: 'negative' };
+const BudgetsContext = createContext<CurrentBudgets | null>(null);
+
+const useBudgetOf = (categoryId: string) => useContext(BudgetsContext)?.categories.find((budget) => budget.id === categoryId);
 
 const TrendBadge = ({ breakdown }: { breakdown: Breakdown }) => {
   const kind = useKind();
@@ -114,25 +118,13 @@ const Average = ({ testID, average }: { testID: string; average: number }) =>
     <Footnote testID={testID}>{translate(tk.insights.categoryBreakdown.avgPerPeriod, { amount: currency(average) })}</Footnote>
   );
 
-const Budget = ({ category }: { category: CategoryBreakdown }) => {
-  const kind = useKind();
-  if (category.budgetStatus === 'none') return null;
-  if (category.budgetStatus === 'over')
-    return (
-      <Footnote testID={`${kind.testID}-category-budget`} color={toneColor.negative}>
-        {translate(tk.insights.categoryBreakdown.overBudget)}
-      </Footnote>
-    );
-  return <Footnote testID={`${kind.testID}-category-budget`}>{LocalFormatter.percent(category.budgetPercentage, Language.locale())}</Footnote>;
-};
-
 const Name = ({ testID, size = 17, children }: { testID: string; size?: number; children: ReactNode }) => (
   <Typography data-testid={testID} noWrap sx={{ fontSize: size, minWidth: 0, flexGrow: 1 }}>
     {children}
   </Typography>
 );
 
-const Line = ({ testID, children }: { testID: string; children: ReactNode }) => (
+const Line = ({ testID, children }: { testID?: string; children: ReactNode }) => (
   <Stack direction="row" data-testid={testID} sx={{ alignItems: 'center', py: 1.25, gap: 1.5, minWidth: 0, width: '100%' }}>
     {children}
   </Stack>
@@ -142,21 +134,26 @@ const Amounts = ({ children }: { children: ReactNode }) => <Stack sx={{ alignIte
 
 const CategoryLine = ({ category, testID }: { category: CategoryBreakdown; testID: string }) => {
   const kind = useKind();
-  return (
-    <Line testID={testID}>
+  const budget = useBudgetOf(category.id);
+  const line = (
+    <Line testID={budget ? undefined : testID}>
       <Dot color={category.color} />
       <Name testID={`${kind.testID}-category-name`}>{category.name}</Name>
       <Amounts>
-        <Typography
-          data-testid={`${kind.testID}-category-amount`}
-          sx={{ fontSize: 15, fontWeight: 600, color: toneColor[budgetTone[category.budgetStatus]] }}
-        >
+        <Typography data-testid={`${kind.testID}-category-amount`} sx={{ fontSize: 15, fontWeight: 600 }}>
           {currency(category.amount)}
         </Typography>
-        <Budget category={category} />
         <Average testID={`${kind.testID}-category-average`} average={category.average} />
       </Amounts>
     </Line>
+  );
+  if (!budget) return line;
+
+  return (
+    <Stack data-testid={testID} sx={{ pb: 1.25, minWidth: 0, width: '100%' }}>
+      {line}
+      <BudgetProgress budget={budget} />
+    </Stack>
   );
 };
 
@@ -254,6 +251,8 @@ const Combined = ({ breakdown }: { breakdown: Breakdown }) => {
 const Content = ({ combined }: { combined: boolean }) => {
   const kind = useKind();
   const breakdown = kind.useBreakdown();
+  const loadedBudgets = kind.useBudgets();
+  const budgets = loadedBudgets?.isSuccess ? loadedBudgets.value : null;
 
   if (breakdown.isLoading) return <Skeleton variant="rounded" height={320} data-testid={`${kind.testID}-loading`} sx={{ borderRadius: 4 }} />;
 
@@ -265,10 +264,11 @@ const Content = ({ combined }: { combined: boolean }) => {
     );
 
   return (
-    <>
+    <BudgetsContext.Provider value={budgets}>
       <Hero breakdown={breakdown.value} />
+      {budgets && budgets.categories.length > 0 && <BudgetPeriodNote daysLeft={budgets.daysLeft} explainsMarker />}
       {combined ? <Combined breakdown={breakdown.value} /> : <Separate breakdown={breakdown.value} />}
-    </>
+    </BudgetsContext.Provider>
   );
 };
 

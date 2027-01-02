@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { signedIn } from './support/auth';
+import { aBudget, tone, withBudgets } from './support/budgets';
 
 const spendingRoute = '**/gateway/api/v2/insights/spending*';
 
@@ -11,9 +12,6 @@ type CategoryJson = {
   id: string;
   name: string;
   color: string;
-  budget: number;
-  budgetStatus: 'none' | 'under' | 'over';
-  budgetPercentage: number;
   amount: number;
   average: number;
   tags: TagAmountJson[];
@@ -24,9 +22,6 @@ const groceries: CategoryJson = {
   id: 'c1',
   name: 'Groceries',
   color: '#34C759',
-  budget: 500,
-  budgetStatus: 'under',
-  budgetPercentage: 97,
   amount: 485.12,
   average: 412.3,
   tags: [
@@ -38,9 +33,6 @@ const dining: CategoryJson = {
   id: 'c2',
   name: 'Dining',
   color: '#FF2D55',
-  budget: 100,
-  budgetStatus: 'over',
-  budgetPercentage: 160,
   amount: 160,
   average: 90,
   tags: [],
@@ -49,13 +41,13 @@ const gym: CategoryJson = {
   id: 'c3',
   name: 'Gym',
   color: '#5856D6',
-  budget: 0,
-  budgetStatus: 'none',
-  budgetPercentage: 0,
   amount: 40,
   average: 40,
   tags: [{ tag: 'health', amount: 40 }],
 };
+
+const groceriesBudget = aBudget({ id: 'c1', budget: 500, upcoming: 0, used: 485.12, remaining: 14.88, usedPercentage: 97 });
+const diningBudget = aBudget({ id: 'c2', budget: 100, upcoming: 0, used: 160, remaining: 0, excess: 60, usedPercentage: 160, status: 'over' });
 
 const costco: TagJson = { tag: 'costco', amount: 300, average: 250.5 };
 const weekly: TagJson = { tag: 'weekly', amount: 185.12, average: 0 };
@@ -152,32 +144,67 @@ test.describe('Insights spending', () => {
 
   test('ShouldShowHowMuchOfItsBudgetACategoryUsed', async ({ page }) => {
     await withSpending(page);
+    await withBudgets(page, [groceriesBudget, diningBudget]);
 
     await page.goto('/insights/spending');
 
     const row = categoryRow(page, 'Groceries');
     await expect(row.getByTestId('spending-category-amount')).toHaveText('$485.12');
-    await expect(row.getByTestId('spending-category-amount')).toHaveCSS('color', positive);
-    await expect(row.getByTestId('spending-category-budget')).toHaveText('97%');
     await expect(row.getByTestId('spending-category-average')).toHaveText('avg $412.30');
+    await expect(row.getByTestId('budget-status')).toHaveText('$14.88 left');
+    await expect(row.getByTestId('budget-status')).toHaveCSS('color', tone.warning);
+    await expect(row).toContainText('$485.12 of $500.00');
+    await expect(row).toContainText('97%');
   });
 
   test('ShouldFlagACategoryOverItsBudget', async ({ page }) => {
     await withSpending(page);
+    await withBudgets(page, [groceriesBudget, diningBudget]);
 
     await page.goto('/insights/spending');
 
-    const row = categoryRow(page, 'Dining');
-    await expect(row.getByTestId('spending-category-amount')).toHaveCSS('color', negative);
-    await expect(row.getByTestId('spending-category-budget')).toHaveText('Over budget');
+    await expect(categoryRow(page, 'Dining').getByTestId('budget-status')).toHaveText('Over by $60.00');
+    await expect(categoryRow(page, 'Dining').getByTestId('budget-status')).toHaveCSS('color', negative);
   });
 
-  test('ShouldShowNoBudget_WhenTheCategoryHasNone', async ({ page }) => {
+  test('ShouldShowOnlyTheAmount_WhenTheCategoryHasNoBudget', async ({ page }) => {
     await withSpending(page);
+    await withBudgets(page, [groceriesBudget, diningBudget]);
 
     await page.goto('/insights/spending');
 
-    await expect(categoryRow(page, 'Gym').getByTestId('spending-category-budget')).toHaveCount(0);
+    await expect(categoryRow(page, 'Groceries').getByTestId('budget-status')).toBeVisible();
+    await expect(categoryRow(page, 'Gym').getByTestId('spending-category-amount')).toHaveText('$40.00');
+    await expect(categoryRow(page, 'Gym').getByTestId('budget-status')).toHaveCount(0);
+  });
+
+  test('ShouldStillShowTheSpending_WhenTheBudgetsFailToLoad', async ({ page }) => {
+    await withSpending(page);
+    await page.route('**/gateway/api/v2/category-budgets?*', (route) => route.fulfill({ status: 500 }));
+
+    await page.goto('/insights/spending');
+
+    await expect(categoryRow(page, 'Groceries').getByTestId('spending-category-amount')).toHaveText('$485.12');
+    await expect(page.getByTestId('budget-status')).toHaveCount(0);
+  });
+
+  test('ShouldExplainThePeriodMarker', async ({ page }) => {
+    await withSpending(page);
+    await withBudgets(page, [groceriesBudget]);
+
+    await page.goto('/insights/spending');
+
+    await expect(page.getByTestId('budget-period')).toHaveText(/^13 days left\. The vertical line shows/);
+  });
+
+  test('ShouldShowTheBudgetsWhenCombined', async ({ page }) => {
+    await withSpending(page);
+    await withBudgets(page, [groceriesBudget]);
+    await page.goto('/insights/spending');
+
+    await page.getByTestId('spending-combined').click();
+
+    await expect(page.getByTestId('spending-combined-breakdown').getByTestId('budget-status')).toHaveText('$14.88 left');
   });
 
   test('ShouldListTheTagsInTheOrderReceived', async ({ page }) => {
@@ -243,12 +270,13 @@ test.describe('Insights spending', () => {
 
     test('ShouldShowTheSpendingInFrench', async ({ page }) => {
       await withSpending(page);
+      await withBudgets(page, [groceriesBudget, diningBudget]);
 
       await page.goto('/insights/spending');
 
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dépenses');
-      await expect(categoryRow(page, 'Groceries').getByTestId('spending-category-budget')).toHaveText('97 %');
-      await expect(categoryRow(page, 'Dining').getByTestId('spending-category-budget')).toHaveText('Budget dépassé');
+      await expect(categoryRow(page, 'Groceries')).toContainText('97 %');
+      await expect(categoryRow(page, 'Dining').getByTestId('budget-status')).toHaveText(/Dépassé de 60,00/);
     });
   });
 
@@ -260,6 +288,7 @@ test.describe('Insights spending', () => {
         page,
         aBreakdown({ categories: [{ ...groceries, name: 'A very long category name that keeps going and going and going' }] })
       );
+      await withBudgets(page, [diningBudget, groceriesBudget]);
 
       await page.goto('/insights/spending');
 
