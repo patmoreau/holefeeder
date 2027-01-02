@@ -315,17 +315,17 @@ periods.
 ## Projection (mobile insight)
 
 The mobile counterpart of [Insights Projection](#insights-projection-backend--insights),
-computed on the device from the mobile summary so that it works offline. The rules are
-the same: last N completed periods, then N projected periods starting with the current
-one, from the average of those completed periods or the last one alone.
+computed on the device so that it works offline. The rules are the same: the completed
+periods with their real amounts, then the projected periods from the current one, each
+with its own budgets, bills and recurring income.
 
 **Rules:**
 
-- The choices are **Average** (default) or **Last period**, and **3, 6 (default) or 12**
-  periods. Both are remembered across restarts, apart from the range of the history chart.
-- Averages are rounded to whole cents before they are repeated and totalled.
+- The choice is **3, 6 (default) or 12** periods. It is remembered across restarts,
+  apart from the range of the history chart.
 - The net total is shown **unsigned**, colored by its direction, as in the history chart.
-- With no completed period since the first activity, a message replaces the chart.
+- With no budget and nothing recurring due in the projected periods, a message replaces
+  the chart.
 
 ## Net This Period (mobile insight)
 

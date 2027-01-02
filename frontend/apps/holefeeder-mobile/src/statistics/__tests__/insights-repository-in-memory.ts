@@ -1,4 +1,5 @@
 import { type AsyncResult, type DateOnly, Result } from '@holefeeder/shared/core';
+import { CategoryDayTotal } from '@/statistics/core/category-day-total';
 import { CategoryIncome } from '@/statistics/core/category-income';
 import { CategorySpending } from '@/statistics/core/category-spending';
 import { CategoryTagSpending } from '@/statistics/core/category-tag-spending';
@@ -7,6 +8,7 @@ import { TagIncome } from '@/statistics/core/tag-income';
 import { TagSpending } from '@/statistics/core/tag-spending';
 
 export type InsightsRepositoryInMemory = InsightsRepository & {
+  addCategoryDayTotals: (...items: CategoryDayTotal[]) => void;
   addCategorySpending: (...items: CategorySpending[]) => void;
   addCategoryIncome: (...items: CategoryIncome[]) => void;
   addTagSpending: (...items: TagSpending[]) => void;
@@ -18,6 +20,7 @@ export type InsightsRepositoryInMemory = InsightsRepository & {
 };
 
 export const InsightsRepositoryInMemory = (): InsightsRepositoryInMemory => {
+  const categoryDayTotalsInMemory: CategoryDayTotal[] = [];
   const categorySpendingInMemory: CategorySpending[] = [];
   const categoryIncomeInMemory: CategoryIncome[] = [];
   const tagSpendingInMemory: TagSpending[] = [];
@@ -43,10 +46,12 @@ export const InsightsRepositoryInMemory = (): InsightsRepositoryInMemory => {
       watchedDatesInMemory.push(effectiveDate);
       return emit(categorySpendingInMemory, onDataChange);
     },
+    watchCategoryDayTotals: (onDataChange) => emit(categoryDayTotalsInMemory, onDataChange),
     watchCategoryIncome: (onDataChange) => emit(categoryIncomeInMemory, onDataChange),
     watchTagSpending: (onDataChange) => emit(tagSpendingInMemory, onDataChange),
     watchTagIncome: (onDataChange) => emit(tagIncomeInMemory, onDataChange),
     watchCategoryTagSpending: (onDataChange) => emit(categoryTagSpendingInMemory, onDataChange),
+    addCategoryDayTotals: (...items) => categoryDayTotalsInMemory.push(...items),
     addCategorySpending: (...items) => categorySpendingInMemory.push(...items),
     addCategoryIncome: (...items) => categoryIncomeInMemory.push(...items),
     addTagSpending: (...items) => tagSpendingInMemory.push(...items),

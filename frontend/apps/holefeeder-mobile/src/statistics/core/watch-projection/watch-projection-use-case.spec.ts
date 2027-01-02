@@ -1,48 +1,65 @@
 import { CategoryTypes, type AsyncResult, DateIntervalTypes, DateOnly, Money } from '@holefeeder/shared/core';
 import { aSettings } from '@holefeeder/shared/testkit';
-import { waitFor } from '@testing-library/react-native';
-import { aSummaryData } from '@/summary/__tests__/summary-data-for-test';
-import { SummaryRepositoryInMemory } from '@/summary/__tests__/summary-repository-in-memory';
+import { aCashflowVariation } from '@/flows/core/flows/__tests__/cashflow-variation-for-test';
+import { FlowsRepositoryInMemory } from '@/flows/core/flows/__tests__/flows-repository-in-memory';
+import { aCategoryDayTotal } from '@/statistics/__tests__/category-day-total-for-test';
+import { InsightsRepositoryInMemory } from '@/statistics/__tests__/insights-repository-in-memory';
 import { Projection } from '../projection';
-import { ProjectionBaselines } from '../projection-baseline';
 import { WatchProjectionUseCase } from './watch-projection-use-case';
 
 describe('WatchProjectionUseCase', () => {
   const settings = aSettings({ effectiveDate: DateOnly.valid('2026-01-01'), intervalType: DateIntervalTypes.monthly, frequency: 1 });
-  let repository: SummaryRepositoryInMemory;
+  let repository: InsightsRepositoryInMemory;
+  let flows: FlowsRepositoryInMemory;
 
   beforeEach(() => {
-    repository = SummaryRepositoryInMemory();
+    repository = InsightsRepositoryInMemory();
+    flows = FlowsRepositoryInMemory();
   });
 
-  const watch = async () => {
-    let result: AsyncResult<Projection> | undefined;
-    const useCase = WatchProjectionUseCase(settings, repository, DateOnly.valid('2026-11-10'), 3, ProjectionBaselines.lastPeriod);
-    const unsubscribe = useCase.watch((data) => {
-      result = data;
-    });
-    await waitFor(() => expect(result).toBeDefined());
-    unsubscribe();
-    return result!;
+  const watch = () => {
+    let latest: AsyncResult<Projection> | undefined;
+    WatchProjectionUseCase(settings, repository, flows, DateOnly.valid('2026-11-10'), 3).watch((result) => (latest = result))();
+    return latest;
   };
 
-  it('projects the watched income and expenses', async () => {
-    repository.add(aSummaryData({ type: CategoryTypes.gain, date: DateOnly.valid('2026-10-01'), total: Money.valid(4200) }));
+  it('projects the watched budgets and recurring flows', () => {
+    const food = aCategoryDayTotal({ categoryType: CategoryTypes.expense, budgetAmount: Money.valid(500), date: undefined, total: Money.ZERO });
+    const salary = aCategoryDayTotal({ categoryType: CategoryTypes.gain, date: undefined, total: Money.ZERO });
+    repository.addCategoryDayTotals(food, salary);
+    flows.addCashflowVariations(
+      aCashflowVariation({
+        categoryId: salary.categoryId,
+        categoryType: CategoryTypes.gain,
+        amount: Money.valid(4200),
+        effectiveDate: DateOnly.valid('2026-11-15'),
+        intervalType: DateIntervalTypes.monthly,
+        frequency: 1,
+        lastPaidDate: undefined,
+        lastCashflowDate: undefined,
+      })
+    );
 
-    const result = await watch();
+    const result = watch();
 
-    expect(result.isSuccess && result.value.totals).toEqual({ gains: 12600, expenses: 0, net: 12600 });
+    expect(result?.isSuccess && result.value.totals).toEqual({ gains: 12600, expenses: 1500, net: 11100 });
   });
 
-  it('returns failure when the repository fails', async () => {
-    repository.isFailing(['error']);
+  it.each([
+    ['the category totals', () => repository.isFailing(['error'])],
+    ['the recurring flows', () => flows.isFailing(['error'])],
+  ])('returns failure when %s fail', (_, fail) => {
+    fail();
 
-    expect(await watch()).toBeFailureWithErrors(['error']);
+    expect(watch()).toBeFailureWithErrors(['error']);
   });
 
-  it('returns loading when the repository is loading', async () => {
-    repository.isLoading();
+  it.each([
+    ['the category totals', () => repository.isLoading()],
+    ['the recurring flows', () => flows.isLoading()],
+  ])('returns loading while %s are loading', (_, load) => {
+    load();
 
-    expect(await watch()).toBeLoading();
+    expect(watch()).toBeLoading();
   });
 });

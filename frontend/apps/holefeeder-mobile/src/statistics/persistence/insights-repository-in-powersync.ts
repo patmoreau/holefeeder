@@ -2,12 +2,21 @@ import { CategoryType, CategoryTypes, type AsyncResult, DateInterval, DateInterv
 import { Settings } from '@holefeeder/shared/core';
 import { AbstractPowerSyncDatabase } from '@powersync/common';
 import { watchQuery } from '@/shared/persistence/watch-query';
+import { CategoryDayTotal } from '../core/category-day-total';
 import { CategoryIncome } from '../core/category-income';
 import { CategorySpending } from '../core/category-spending';
 import { CategoryTagSpending } from '../core/category-tag-spending';
 import { InsightsRepository } from '../core/insights-repository';
 import { TagIncome } from '../core/tag-income';
 import { TagSpending } from '../core/tag-spending';
+
+type CategoryDayTotalRow = {
+  categoryId: string;
+  categoryType: string;
+  budgetAmount: number;
+  date: string | null;
+  total: number;
+};
 
 type CategorySpendingRow = {
   categoryId: string;
@@ -373,7 +382,34 @@ export const InsightsRepositoryInPowersync = (db: AbstractPowerSyncDatabase): In
     );
   };
 
+  const watchCategoryDayTotals = (onDataChange: (result: AsyncResult<CategoryDayTotal[]>) => void) =>
+    watchQuery<CategoryDayTotalRow, CategoryDayTotal>(
+      db,
+      `
+        SELECT c.id                       AS categoryId,
+               c.type                     AS categoryType,
+               c.budget_amount            AS budgetAmount,
+               t.date                     AS date,
+               COALESCE(SUM(t.amount), 0) AS total
+        FROM categories c
+               LEFT JOIN transactions t ON t.category_id = c.id
+        WHERE c.system = 0
+        GROUP BY c.id, c.type, c.budget_amount, t.date
+      `,
+      [],
+      (row) => ({
+        categoryId: Id.valid(row.categoryId),
+        categoryType: CategoryType.valid(row.categoryType),
+        budgetAmount: Money.fromCents(row.budgetAmount),
+        date: row.date ? DateOnly.valid(row.date) : undefined,
+        total: Money.fromCents(row.total),
+      }),
+      onDataChange,
+      'watchCategoryDayTotals'
+    );
+
   return {
+    watchCategoryDayTotals: watchCategoryDayTotals,
     watchCategorySpending: watchCategorySpending,
     watchCategoryIncome: watchCategoryIncome,
     watchTagSpending: watchTagSpending,

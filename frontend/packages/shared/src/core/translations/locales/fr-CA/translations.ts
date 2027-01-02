@@ -451,18 +451,11 @@ export const fr: TranslationStructure = {
     },
     projection: {
       title: 'Projection',
-      average: 'Moyenne',
-      lastPeriod: 'Dernière période',
       projected: 'Prévu',
       projectedPeriod: '{{period}} (prévu)',
       income: 'Revenus prévus',
       expenses: 'Dépenses prévues',
       net: 'Net prévu',
-      averageNote_one: 'Moyenne de votre dernière période terminée : {{income}} de revenus et {{expenses}} de dépenses par période',
-      averageNote_other:
-        'Moyenne de vos {{count}} dernières périodes terminées : {{income}} de revenus et {{expenses}} de dépenses par période',
-      lastPeriodNote: 'Dernière période terminée, {{period}} : {{income}} de revenus et {{expenses}} de dépenses par période',
-      empty: 'Pas encore assez d’historique. Votre projection s’affichera dès que vous aurez terminé une période.',
       plannedNote: 'Selon vos budgets et vos factures à venir',
       nothingPlanned:
         'Rien de prévu pour l’instant. Ajoutez des budgets à vos catégories, ou des revenus et factures récurrents, pour voir votre projection.',

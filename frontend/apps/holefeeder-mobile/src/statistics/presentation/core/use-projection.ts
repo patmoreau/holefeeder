@@ -4,11 +4,10 @@ import { useSettings } from '@/shared/presentation/core/use-settings';
 import { useRepositories } from '@/shared/repositories/core/use-repositories';
 import { useToday } from '@/shared/today/core/use-today';
 import { Projection } from '@/statistics/core/projection';
-import { ProjectionBaseline } from '@/statistics/core/projection-baseline';
 import { WatchProjectionUseCase } from '@/statistics/core/watch-projection/watch-projection-use-case';
 
-export const useProjection = (count: number, baseline: ProjectionBaseline): AsyncResult<Projection> => {
-  const { summaryRepository } = useRepositories();
+export const useProjection = (count: number): AsyncResult<Projection> => {
+  const { insightsRepository, flowRepository } = useRepositories();
   const settingsResult = useSettings();
   const [projection, setProjection] = useState<AsyncResult<Projection>>(Result.loading());
 
@@ -16,8 +15,8 @@ export const useProjection = (count: number, baseline: ProjectionBaseline): Asyn
   const asOf = useToday();
 
   const useCase = useMemo(
-    () => WatchProjectionUseCase(settings, summaryRepository, asOf, count, baseline),
-    [settings, summaryRepository, asOf, count, baseline]
+    () => WatchProjectionUseCase(settings, insightsRepository, flowRepository, asOf, count),
+    [settings, insightsRepository, flowRepository, asOf, count]
   );
 
   useEffect(() => {

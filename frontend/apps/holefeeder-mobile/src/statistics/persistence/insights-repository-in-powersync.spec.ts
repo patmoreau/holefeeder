@@ -8,6 +8,7 @@ import { TagList } from '@/flows/core/flows/tag-list';
 import { System } from '@/shared/core/system';
 import { DatabaseForTest, setupDatabaseForTest } from '@/shared/persistence/__tests__/database-for-test';
 import { InsightsRepository } from '@/statistics/core/insights-repository';
+import { CategoryDayTotal } from '../core/category-day-total';
 import { CategoryIncome } from '../core/category-income';
 import { CategorySpending } from '../core/category-spending';
 import { CategoryTagSpending } from '../core/category-tag-spending';
@@ -738,6 +739,38 @@ describe('InsightsRepositoryInPowersync', () => {
       expect(result).toBeFailureWithErrors(['The database connection is not open']);
 
       unsubscribe();
+    });
+  });
+
+  describe('watchCategoryDayTotals', () => {
+    it('totals each day of every category, with its budget, leaving transfers out', async () => {
+      const emptyDb = await setupDatabaseForTest();
+      const date = DateOnly.valid('2026-05-02');
+      const food = await aCategory({ type: 'expense', budgetAmount: Money.valid(450.5) }).store(emptyDb);
+      const unused = await aCategory({ type: 'expense', budgetAmount: Money.valid(75) }).store(emptyDb);
+      const salary = await aCategory({ type: 'gain', budgetAmount: Money.ZERO }).store(emptyDb);
+      const transfer = await aCategory({ type: 'expense', system: System.valid(true) }).store(emptyDb);
+      await aTransaction({ categoryId: food.id, date, amount: Money.valid(10.25) }).store(emptyDb);
+      await aTransaction({ categoryId: food.id, date, amount: Money.valid(5) }).store(emptyDb);
+      await aTransaction({ categoryId: food.id, date: DateOnly.valid('2026-05-03'), amount: Money.valid(7) }).store(emptyDb);
+      await aTransaction({ categoryId: salary.id, date, amount: Money.valid(3000) }).store(emptyDb);
+      await aTransaction({ categoryId: transfer.id, date, amount: Money.valid(800) }).store(emptyDb);
+      let result: AsyncResult<CategoryDayTotal[]> | undefined;
+
+      const unsubscribe = InsightsRepositoryInPowersync(emptyDb).watchCategoryDayTotals((data) => (result = data));
+
+      await waitFor(() => expect(result?.isSuccess).toBe(true));
+      unsubscribe();
+      const totals = result?.isSuccess ? result.value : [];
+      expect(totals).toHaveLength(4);
+      expect(totals).toEqual(
+        expect.arrayContaining([
+          { categoryId: food.id, categoryType: 'expense', budgetAmount: 450.5, date: '2026-05-02', total: 15.25 },
+          { categoryId: food.id, categoryType: 'expense', budgetAmount: 450.5, date: '2026-05-03', total: 7 },
+          { categoryId: unused.id, categoryType: 'expense', budgetAmount: 75, date: undefined, total: 0 },
+          { categoryId: salary.id, categoryType: 'gain', budgetAmount: 0, date: '2026-05-02', total: 3000 },
+        ])
+      );
     });
   });
 });
