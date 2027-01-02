@@ -348,6 +348,7 @@ export const FlowsRepositoryInPowersync = (db: AbstractPowerSyncDatabase): Flows
                         GROUP BY cashflow_id)
         SELECT c.id             AS id,
                c.account_id     AS accountId,
+               c.category_id    AS categoryId,
                tx.lastPaidDate,
                tx.lastCashflowDate,
                c.amount,

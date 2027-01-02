@@ -1,4 +1,5 @@
 import { AccountsRepositoryInMemory } from '@/accounts/core/__tests__/accounts-repository-for-test';
+import { CategoryBudgetsRepositoryInMemory } from '@/category-budgets/__tests__/category-budgets-repository-in-memory';
 import { CategoriesRepositoryInMemory } from '@/flows/core/categories/__tests__/categories-repository-for-test';
 import { FlowsRepositoryInMemory } from '@/flows/core/flows/__tests__/flows-repository-in-memory';
 import { PendingPaymentsRepositoryInMemory } from '@/flows/core/pending-payments/__tests__/pending-payments-repository-in-memory';
@@ -11,6 +12,7 @@ import { SummaryRepositoryInMemory } from '@/summary/__tests__/summary-repositor
 
 const defaultRepositoriesState: RepositoriesState = {
   accountRepository: AccountsRepositoryInMemory(),
+  categoryBudgetsRepository: CategoryBudgetsRepositoryInMemory(),
   categoryRepository: CategoriesRepositoryInMemory(),
   summaryRepository: SummaryRepositoryInMemory(),
   flowRepository: FlowsRepositoryInMemory(),

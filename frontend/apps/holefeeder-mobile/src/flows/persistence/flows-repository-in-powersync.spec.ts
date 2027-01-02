@@ -507,6 +507,7 @@ describe('FlowsRepository', () => {
         {
           id: cashflow.id,
           accountId: cashflow.accountId,
+          categoryId: category.id,
           categoryType: category.type,
           categoryName: category.name,
           categoryColor: category.color,
@@ -548,6 +549,7 @@ describe('FlowsRepository', () => {
         {
           id: cashflow.id,
           accountId: cashflow.accountId,
+          categoryId: category.id,
           categoryType: category.type,
           categoryName: category.name,
           categoryColor: category.color,

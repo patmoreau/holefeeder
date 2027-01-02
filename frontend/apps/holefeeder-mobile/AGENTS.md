@@ -89,8 +89,9 @@ src/types/icons.ts        ← AppIcons (SF Symbols) + AppIconsMapping (→ Mater
 `shared/*` for kernel + generic UI (e.g. `shared/presentation/components/fields` for generic
 form inputs like `AmountField`, `DescriptionField`), or its own read-model slice. `summary/`
 is one such read-model slice (current-period spending) consumed one-way by both the
-`dashboard` and `statistics` view slices. Composition/read slices (`dashboard`, `statistics`,
-`summary`) may depend on source slices' public API; a single documented one-directional
+`dashboard` and `statistics` view slices; `category-budgets/` is another (spending and upcoming
+bills against each category's budget). Composition/read slices (`dashboard`, `statistics`,
+`summary`, `category-budgets`) may depend on source slices' public API; a single documented one-directional
 `accounts → flows` edge remains for account-detail projection. See
 `docs/vertical-slice-refactor.md`.
 

@@ -1,6 +1,7 @@
 export type CashflowVariationRow = {
   id: string;
   accountId: string;
+  categoryId: string;
   lastPaidDate: string;
   lastCashflowDate: string;
   amount: number;

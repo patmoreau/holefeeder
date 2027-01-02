@@ -5,6 +5,7 @@ export type UpcomingFlow = {
   date: DateOnly;
   amount: Money;
   description: string;
+  categoryId: Id;
   categoryType: CategoryType;
   categoryName: string;
   categoryColor: string;
@@ -17,6 +18,7 @@ const create = (value: Record<string, unknown>): Result<UpcomingFlow> =>
     date: DateOnly.create(value.date),
     amount: Money.create(value.amount),
     description: Result.success(value.description as string),
+    categoryId: Id.create(value.categoryId),
     categoryType: CategoryType.create(value.categoryType),
     categoryName: Result.success(value.categoryName as string),
     categoryColor: Result.success(value.categoryColor as string),
@@ -28,6 +30,7 @@ const valid = (value: Record<string, unknown>): UpcomingFlow => ({
   date: DateOnly.valid(value.date),
   amount: Money.valid(value.amount),
   description: value.description as string,
+  categoryId: Id.valid(value.categoryId),
   categoryType: CategoryType.valid(value.categoryType),
   categoryName: value.categoryName as string,
   categoryColor: value.categoryColor as string,

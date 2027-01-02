@@ -4,6 +4,7 @@ import { TagList } from '@/flows/core/flows/tag-list';
 export type CashflowVariation = {
   id: Id;
   accountId: Id;
+  categoryId: Id;
   lastPaidDate?: DateOnly;
   lastCashflowDate?: DateOnly;
   amount: Money;
@@ -24,6 +25,7 @@ export const CashflowVariationErrors = {
 const valid = (value: Record<string, unknown>): CashflowVariation => ({
   id: Id.valid(value.id),
   accountId: Id.valid(value.accountId),
+  categoryId: Id.valid(value.categoryId),
   lastPaidDate: value.lastPaidDate ? DateOnly.valid(value.lastPaidDate) : undefined,
   lastCashflowDate: value.lastCashflowDate ? DateOnly.valid(value.lastCashflowDate) : undefined,
   amount: Money.valid(value.amount),

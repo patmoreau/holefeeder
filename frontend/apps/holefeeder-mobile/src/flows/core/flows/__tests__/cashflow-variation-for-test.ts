@@ -5,6 +5,7 @@ import { CashflowVariation } from '@/flows/core/flows/cashflow-variation';
 const defaultCashflowVariation = (): CashflowVariation => ({
   id: anId(),
   accountId: anId(),
+  categoryId: anId(),
   lastPaidDate: aPastDate(),
   lastCashflowDate: aPastDate(),
   amount: anAmount(),

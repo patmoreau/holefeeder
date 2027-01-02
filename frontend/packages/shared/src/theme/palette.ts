@@ -21,6 +21,7 @@ export type Palette = {
   positive: string;
   positiveBackground: string;
   negative: string;
+  warning: string;
   negativeBackground: string;
   amountNeutral: string;
   chartIncome: string;
@@ -50,6 +51,7 @@ const light: Palette = {
   positive: '#2E7D32',
   positiveBackground: '#E6F7ED',
   negative: '#D32F2F',
+  warning: '#B04A00',
   negativeBackground: '#FFF2F2',
   amountNeutral: '#1C1C1E',
   chartIncome: '#2E7D32',
@@ -79,6 +81,7 @@ const dark: Palette = {
   positive: '#7CB342',
   positiveBackground: '#1E3A2E',
   negative: '#FF6F42',
+  warning: '#FF9E66',
   negativeBackground: '#3A1E1E',
   amountNeutral: '#F2F2F7',
   chartIncome: '#26A69A',

@@ -1,5 +1,8 @@
 import { type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CategoryBudgets } from '@/category-budgets/core/watch-category-budgets/watch-category-budgets-use-case';
+import { BudgetPeriodNote } from '@/category-budgets/presentation/BudgetPeriodNote';
+import { useCategoryBudgets } from '@/category-budgets/presentation/core/use-category-budgets';
 import { tk } from '@/i18n/translations';
 import { AppFieldSection } from '@/shared/presentation/components/native/AppFieldSection';
 import { AppListForEach } from '@/shared/presentation/components/native/AppListForEach';
@@ -16,6 +19,7 @@ type CombinedSpendingRow =
 export const CombinedSpendingList = () => {
   const { t } = useTranslation();
   const result = useCombinedSpending();
+  const budgets = useCategoryBudgets();
 
   if (!result.isSuccess || result.value.length === 0) {
     return (
@@ -39,9 +43,14 @@ export const CombinedSpendingList = () => {
       <AppFieldSection>
         <AppListForEach data={rows} keyExtractor={(row) => row.key}>
           {({ item: row }) =>
-            row.kind === 'category' ? <CategorySpendingCard item={row.item} /> : <CategoryTagSpendingCard item={row.item} />
+            row.kind === 'category' ? (
+              <CategorySpendingCard item={row.item} budget={CategoryBudgets.find(budgets, row.item.categoryId)} />
+            ) : (
+              <CategoryTagSpendingCard item={row.item} />
+            )
           }
         </AppListForEach>
+        {budgets.isSuccess && budgets.value.budgets.length > 0 && <BudgetPeriodNote period={budgets.value.period} />}
       </AppFieldSection>
     </>
   );

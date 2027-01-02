@@ -112,6 +112,18 @@ export const fr: TranslationStructure = {
   manageCashflows: {
     title: 'Gérer les flux de trésorerie',
   },
+  categoryBudgets: {
+    left: 'Il reste {{amount}}',
+    used: 'Budget utilisé',
+    over: 'Dépassé de {{amount}}',
+    overExpected: 'Dépassement prévu de {{amount}}',
+    amountOfBudget: '{{used}} sur {{budget}}',
+    upcoming: 'Dont {{amount}} à venir',
+    daysLeft_one: '{{count}} jour restant.',
+    daysLeft_other: '{{count}} jours restants.',
+    lastDay: 'Dernier jour de la période.',
+    markerNote: 'Le trait vertical indique où en est la période. Une barre qui le dépasse avance plus vite que le temps.',
+  },
   categoryEdit: {
     title: 'Modifier la catégorie',
     addTitle: 'Ajouter une catégorie',

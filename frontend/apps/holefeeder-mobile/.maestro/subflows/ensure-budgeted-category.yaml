@@ -1,0 +1,43 @@
+appId: com.drifterapps.holefeeder
+---
+# Run from the dashboard; ends back on it. Adds an expense category with a 100.00 budget
+# once; later runs find it, as the E2E user's data on the server is not reset.
+- openLink: holefeeder:///ManageCategories
+- extendedWaitUntil:
+    visible: 'Budgeted'
+    timeout: 10000
+    optional: true
+
+- runFlow:
+    when:
+      notVisible: 'Budgeted'
+    commands:
+      - openLink: holefeeder:///AddCategory
+      - extendedWaitUntil:
+          visible:
+            id: 'add-category-screen'
+          timeout: 20000
+      - tapOn:
+          id: 'amount-field'
+      - inputText: '10000'
+      - assertVisible:
+          id: 'amount-field'
+          text: '100[.,]00'
+      - tapOn:
+          id: 'category-name-input'
+      - inputText: 'Budgeted'
+      - pressKey: Enter
+      - tapOn:
+          id: 'category-save-button'
+      - extendedWaitUntil:
+          visible: 'Budgeted'
+          timeout: 30000
+
+# Categories open as a modal: pull it down to get back to the dashboard.
+- swipe:
+    start: '50%,15%'
+    end: '50%,90%'
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 20000

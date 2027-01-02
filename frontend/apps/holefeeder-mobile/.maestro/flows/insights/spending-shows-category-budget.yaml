@@ -1,0 +1,32 @@
+appId: com.drifterapps.holefeeder
+name: The spending details compare a budgeted category with its budget
+tags:
+  - regression
+  - insights
+---
+- runFlow: ../../subflows/launch-clean.yaml
+- runFlow: ../../subflows/login-injected.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 60000
+- runFlow: ../../subflows/ensure-budgeted-category.yaml
+
+- tapOn:
+    id: 'tabs-statistics'
+- scrollUntilVisible:
+    element:
+      id: 'insights-spending-link'
+    direction: DOWN
+- tapOn:
+    id: 'insights-spending-link'
+- extendedWaitUntil:
+    visible:
+      id: 'spending-screen'
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: 'Budgeted'
+    direction: DOWN
+- assertVisible: '.* (of|sur) .*100[.,]00.*'
+- takeScreenshot: spending-category-budget

@@ -110,6 +110,18 @@ export const en = {
   manageCashflows: {
     title: 'Manage Cashflows',
   },
+  categoryBudgets: {
+    left: '{{amount}} left',
+    used: 'Budget used',
+    over: 'Over by {{amount}}',
+    overExpected: 'Expected to go over by {{amount}}',
+    amountOfBudget: '{{used}} of {{budget}}',
+    upcoming: 'Includes {{amount}} upcoming',
+    daysLeft_one: '{{count}} day left.',
+    daysLeft_other: '{{count}} days left.',
+    lastDay: 'Last day of the period.',
+    markerNote: 'The vertical line shows how far along the period is. A bar past it is moving faster than time.',
+  },
   categoryEdit: {
     title: 'Edit Category',
     addTitle: 'Add Category',

@@ -204,6 +204,31 @@ spend per previous period.
 - `avgAmount` is rounded to whole cents in SQL; all amounts cross the boundary as
   `Money`.
 
+## Category Budget Tracking (mobile)
+
+Per budgeted expense category: how much of its budget the current period has used, and
+whether it needs attention.
+
+**Rules:**
+
+- Only **non-system, expense** categories with a budget **above zero** are tracked. A
+  budget of 0.00 means the category needs no tracking: it shows its spending only.
+- **`spent`** = transactions dated in the current period, first and last day included.
+- **`upcoming`** = the category's unpaid bills due by the end of the period, per
+  [Cashflow — Upcoming Occurrences](cashflow.md#upcoming-occurrences), so overdue bills
+  count. Paying a bill moves it from `upcoming` to `spent`.
+- **`used`** = `spent` + `upcoming`; **`remaining`** = budget − `used`, never below zero;
+  **`excess`** = `used` − budget, never below zero.
+- **`elapsed`** = days of the period passed, today included, ÷ days in the period.
+- **`status`**, first match wins:
+  1. `over` — `spent` is above the budget;
+  2. `overExpected` — `used` is above the budget: the bills still due will exceed it;
+  3. `used` — `used` equals the budget;
+  4. `watch` — `used` is at least 80% of the budget and its share is above `elapsed`;
+  5. `onTrack` — anything else.
+- The percentage shown is rounded down up to the budget and up beyond it, so only an
+  exactly used budget reads 100%.
+
 ## Category Income (mobile insight)
 
 Per gain category: how much was received in the current period alongside the average

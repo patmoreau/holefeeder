@@ -1,6 +1,7 @@
 import { AbstractPowerSyncDatabase } from '@powersync/common';
 import React, { createContext, ReactNode, useMemo } from 'react';
 import { AccountsRepositoryInPowersync } from '@/accounts/persistence/accounts-repository-in-powersync';
+import { CategoryBudgetsRepositoryInPowersync } from '@/category-budgets/persistence/category-budgets-repository-in-powersync';
 import { CategoriesRepositoryInPowersync } from '@/flows/persistence/categories-repository-in-powersync';
 import { FlowsRepositoryInPowersync } from '@/flows/persistence/flows-repository-in-powersync';
 import { PendingPaymentsRepositoryInAppStorage } from '@/flows/persistence/pending-payments-repository-in-app-storage';
@@ -25,6 +26,7 @@ export const RepositoryProvider = ({ children, database, storage, userId }: Repo
   const syncedRepositories = useMemo(
     () => ({
       accountRepository: AccountsRepositoryInPowersync(database),
+      categoryBudgetsRepository: CategoryBudgetsRepositoryInPowersync(database),
       categoryRepository: CategoriesRepositoryInPowersync(database),
       summaryRepository: SummaryRepositoryInPowersync(database),
       flowRepository: FlowsRepositoryInPowersync(database),

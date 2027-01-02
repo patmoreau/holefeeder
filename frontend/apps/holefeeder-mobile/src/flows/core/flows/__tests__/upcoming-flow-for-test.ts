@@ -9,6 +9,7 @@ const defaultUpcomingFlow = (): UpcomingFlow => ({
   amount: anAmount(),
   description: aString(),
   tags: aTagList(),
+  categoryId: anId(),
   categoryType: CategoryTypes.expense,
   categoryName: aString(),
   categoryColor: '#3B82F6',
