@@ -16,7 +16,7 @@ export type CategoryBudget = CategoryAmounts & {
 
 const WATCH_FROM_SHARE = 0.8;
 
-const NEEDS_ATTENTION: readonly BudgetStatus[] = ['watch', 'overExpected', 'over'];
+const NEEDS_ATTENTION: readonly BudgetStatus[] = ['watch', 'used', 'overExpected', 'over'];
 
 const statusOf = (spentCents: number, usedCents: number, budgetCents: number, elapsedShare: number): BudgetStatus => {
   if (spentCents > budgetCents) return 'over';

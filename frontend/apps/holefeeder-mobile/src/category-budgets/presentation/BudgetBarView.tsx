@@ -14,7 +14,6 @@ export const BudgetBarView = ({ budget }: Props) => {
     positive: theme.colors.positive,
     warning: theme.colors.secondary,
     negative: theme.colors.negative,
-    neutral: theme.colors.icon,
   };
 
   return (

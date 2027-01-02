@@ -228,8 +228,8 @@ whether it needs attention.
   5. `onTrack` — anything else.
 - The percentage shown is rounded down up to the budget and up beyond it, so only an
   exactly used budget reads 100%.
-- The dashboard lists the 3 most used categories whose status is `watch`, `overExpected`
-  or `over`, and nothing when there are none.
+- The dashboard lists the 3 most used categories whose status is `watch`, `used`,
+  `overExpected` or `over`, and nothing when there are none.
 
 ## Category Income (mobile insight)
 

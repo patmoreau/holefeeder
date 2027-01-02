@@ -70,12 +70,13 @@ describe('CategoryBudget', () => {
   });
 
   describe('needing attention', () => {
-    it('keeps the categories to watch and over budget, most used first', () => {
+    it('keeps the categories to watch, fully used and over budget, most used first', () => {
       const over = budgetOf(300);
       const expected = budgetOf(200, { upcoming: 80 });
+      const used = budgetOf(250);
       const watch = budgetOf(225);
 
-      expect(CategoryBudget.needingAttention([budgetOf(10), watch, budgetOf(250), expected, over])).toEqual([over, expected, watch]);
+      expect(CategoryBudget.needingAttention([budgetOf(10), watch, used, expected, over])).toEqual([over, expected, used, watch]);
     });
 
     it('keeps only the most used ones up to a limit', () => {

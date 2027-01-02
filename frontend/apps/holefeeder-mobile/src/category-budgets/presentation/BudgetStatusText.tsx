@@ -20,7 +20,6 @@ export const BudgetStatusText = ({ budget, variant = 'footnote' }: Props) => {
     positive: theme.colors.positive,
     warning: theme.colors.warning,
     negative: theme.colors.negative,
-    neutral: theme.colors.secondaryText,
   };
 
   return (
