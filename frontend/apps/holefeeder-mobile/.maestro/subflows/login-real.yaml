@@ -47,33 +47,32 @@ name: Sign in through the real Auth0 Universal Login
       - tapOn: 'Password'
       - inputText: ${MAESTRO_E2E_PASSWORD}
       - pressKey: Enter
-      # iOS offers to store the password in the keychain after a successful
-      # submit. It only appears when the password is not already saved, and can come
-      # up after the next page has rendered, so give it time.
-      - extendedWaitUntil:
-          visible: '.*Save Password.*'
-          timeout: 10000
-          optional: true
+
+# What comes next varies, and so does its order: iOS offers to store the password when
+# it is not saved yet, sometimes long after the next page has rendered; Auth0 offers to
+# enrol a passkey on a device it has not seen before, declined so that the account keeps
+# working with its password; and consent is asked once per user. Answer each one as it
+# shows up, until the app is back.
+- repeat:
+    times: 15
+    while:
+      notVisible:
+        id: 'dashboard-screen'
+    commands:
       - runFlow:
           when:
             visible: '.*Save Password.*'
           commands:
             - tapOn: 'Not Now'
-
-
-# Auth0 offers to enrol a passkey on a device it has not seen before. Decline,
-# so the account keeps working with the password these flows rely on.
-- runFlow:
-    when:
-      visible: 'Continue without passkeys'
-    commands:
-      - tapOn: 'Continue without passkeys'
+      - runFlow:
+          when:
+            visible: 'Continue without passkeys'
+          commands:
+            - tapOn: 'Continue without passkeys'
+      - runFlow:
+          when:
+            visible: 'Accept'
+          commands:
+            - tapOn: 'Accept'
       - waitForAnimationToEnd:
-          timeout: 8000
-
-# Consent is asked once per user per app, so it is absent on later runs.
-- runFlow:
-    when:
-      visible: 'Accept'
-    commands:
-      - tapOn: 'Accept'
+          timeout: 3000
