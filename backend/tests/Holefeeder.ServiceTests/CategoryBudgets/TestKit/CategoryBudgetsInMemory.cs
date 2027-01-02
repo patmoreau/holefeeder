@@ -9,7 +9,7 @@ namespace Holefeeder.ServiceTests.CategoryBudgets.TestKit;
 internal sealed class CategoryBudgetsInMemory : ICategoryBudgets
 {
     private readonly List<BudgetedCategory> _categories = [];
-    private readonly List<CategoryBill> _bills = [];
+    private readonly List<CategorySchedule> _bills = [];
     private readonly List<(Id CategoryId, DateOnly Date, decimal Amount)> _purchases = [];
     private PeriodSettings? _settings;
     private ResultError? _failure;
@@ -20,8 +20,8 @@ internal sealed class CategoryBudgetsInMemory : ICategoryBudgets
     public Task<Result<IReadOnlyList<BudgetedCategory>>> GetBudgetedCategoriesAsync(User user, Period period, CancellationToken cancellationToken) =>
         Task.FromResult<Result<IReadOnlyList<BudgetedCategory>>>(_categories.Select(category => category with { Spent = SpentOn(category, period) }).ToList());
 
-    public Task<Result<IReadOnlyList<CategoryBill>>> GetBillsAsync(User user, CancellationToken cancellationToken) =>
-        Task.FromResult<Result<IReadOnlyList<CategoryBill>>>(_bills);
+    public Task<Result<IReadOnlyList<CategorySchedule>>> GetBillsAsync(User user, CancellationToken cancellationToken) =>
+        Task.FromResult<Result<IReadOnlyList<CategorySchedule>>>(_bills);
 
     public void Use(PeriodSettings settings) => _settings = settings;
 
@@ -35,7 +35,7 @@ internal sealed class CategoryBudgetsInMemory : ICategoryBudgets
     public void Spend(Id categoryId, DateOnly date, decimal amount) => _purchases.Add((categoryId, date, amount));
 
     public void AddBill(Id categoryId, DateOnly date, decimal amount, DateOnly? paidOn = null) =>
-        _bills.Add(new CategoryBill(
+        _bills.Add(new CategorySchedule(
             categoryId, new CashflowSchedule(AnId(), date, IntervalType.Monthly, 1, amount, CategoryType.Expense, paidOn, paidOn)));
 
     public void FailWith(ResultError error) => _failure = error;

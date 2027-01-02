@@ -72,10 +72,10 @@ public class CategoryBudgetsInDatabaseTests(DatabaseForTest database, ITestOutpu
 
         result.Should().BeSuccessful();
         result.Value.Should().BeEquivalentTo([
-            new CategoryBill(Id.Valid(housing), new CashflowSchedule(
+            new CategorySchedule(Id.Valid(housing), new CashflowSchedule(
                 account, new DateOnly(2026, 12, 1), IntervalType.Monthly, 1, 1450m, CategoryType.Expense,
                 new DateOnly(2027, 1, 3), new DateOnly(2027, 1, 1))),
-            new CategoryBill(Id.Valid(housing), new CashflowSchedule(
+            new CategorySchedule(Id.Valid(housing), new CashflowSchedule(
                 account, new DateOnly(2027, 1, 20), IntervalType.OneTime, 1, 65m, CategoryType.Expense, null, null))
         ]);
     }

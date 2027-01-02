@@ -11,5 +11,5 @@ internal interface ICategoryBudgets
 
     Task<Result<IReadOnlyList<BudgetedCategory>>> GetBudgetedCategoriesAsync(User user, Period period, CancellationToken cancellationToken);
 
-    Task<Result<IReadOnlyList<CategoryBill>>> GetBillsAsync(User user, CancellationToken cancellationToken);
+    Task<Result<IReadOnlyList<CategorySchedule>>> GetBillsAsync(User user, CancellationToken cancellationToken);
 }

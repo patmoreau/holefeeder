@@ -74,7 +74,7 @@ internal sealed partial class CategoryBudgetsInDatabase(NpgsqlDataSource dataSou
         }
     }
 
-    public async Task<Result<IReadOnlyList<CategoryBill>>> GetBillsAsync(User user, CancellationToken cancellationToken)
+    public async Task<Result<IReadOnlyList<CategorySchedule>>> GetBillsAsync(User user, CancellationToken cancellationToken)
     {
         const string sql = """
                            SELECT c.category_id, c.account_id, c.effective_date, c.interval_type, c.frequency, c.amount,
@@ -93,10 +93,10 @@ internal sealed partial class CategoryBudgetsInDatabase(NpgsqlDataSource dataSou
         {
             await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
 
-            var rows = await connection.QueryAsync<CategoryBillRow>(
+            var rows = await connection.QueryAsync<CategoryScheduleRow>(
                 new CommandDefinition(sql, parameters, cancellationToken: cancellationToken));
 
-            return rows.Select(row => row.ToCategoryBill()).ToList();
+            return rows.Select(row => row.ToCategorySchedule(CategoryType.Expense)).ToList();
         }
         catch (NpgsqlException exception)
         {

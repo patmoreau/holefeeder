@@ -1,9 +1,8 @@
-using Holefeeder.Service.CategoryBudgets.Core;
 using Holefeeder.Service.Shared.Core;
 
-namespace Holefeeder.Service.CategoryBudgets.Persistence;
+namespace Holefeeder.Service.Shared.Persistence;
 
-internal sealed record CategoryBillRow(
+internal sealed record CategoryScheduleRow(
     Guid CategoryId,
     Guid AccountId,
     DateOnly EffectiveDate,
@@ -13,7 +12,7 @@ internal sealed record CategoryBillRow(
     DateOnly? LastPaidDate,
     DateOnly? LastCashflowDate)
 {
-    public CategoryBill ToCategoryBill() =>
+    public CategorySchedule ToCategorySchedule(CategoryType categoryType) =>
         new(
             Id.Valid(CategoryId),
             new CashflowSchedule(
@@ -22,7 +21,7 @@ internal sealed record CategoryBillRow(
                 Shared.Core.IntervalType.Valid(IntervalType),
                 Frequency,
                 Amount,
-                CategoryType.Expense,
+                categoryType,
                 LastPaidDate,
                 LastCashflowDate));
 }
