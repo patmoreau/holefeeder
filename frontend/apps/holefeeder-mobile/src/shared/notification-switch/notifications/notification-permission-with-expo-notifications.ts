@@ -6,7 +6,7 @@ import {
   NotificationPermissionErrors,
   NotificationPermissionStatus,
   NotificationPermissionStatuses,
-} from '@/shared/bills-due-badge/core/notification-permission';
+} from '@/shared/notification-switch/core/notification-permission';
 
 const logger = Logger.create('NotificationPermissionWithExpoNotifications');
 

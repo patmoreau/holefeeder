@@ -1,4 +1,4 @@
-export type BillsDueBadgeState = {
+export type NotificationSwitch = {
   enabled: boolean;
   isLoading: boolean;
   denied: boolean;

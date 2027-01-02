@@ -71,7 +71,8 @@ src/shared/               ← Cross-cutting shared modules
   core/         ← App-local kernel shared by 3+ slices (system, env, logger, error keys);
                   Money, Id, Result and Settings come from @holefeeder/shared/core
   hooks/        ← Cross-cutting React hooks
-  bills-due-badge/ ← Bills due badge switch state, provider and notification permission (settings + flows)
+  bills-due-badge/ ← Bills due badge switch provider (settings + flows)
+  notification-switch/ ← Saved on/off switch tied to the iOS notification permission
   language/     ← Language selection state and provider
   persistence/  ← App-wide PowerSync db schema and utilities
   presentation/ ← Shared global UI components

@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { usePaymentAlerts } from '@/flows/presentation/apple-pay-setup/core/use-payment-alerts';
-import { NotificationPermissionInMemory } from '@/shared/bills-due-badge/__tests__/notification-permission-in-memory';
-import { NotificationPermissionStatuses } from '@/shared/bills-due-badge/core/notification-permission';
+import { NotificationPermissionInMemory } from '@/shared/notification-switch/__tests__/notification-permission-in-memory';
+import { NotificationPermissionStatuses } from '@/shared/notification-switch/core/notification-permission';
 
 describe('usePaymentAlerts', () => {
   let permission: NotificationPermissionInMemory;

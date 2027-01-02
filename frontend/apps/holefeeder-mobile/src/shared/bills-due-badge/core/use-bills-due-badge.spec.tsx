@@ -2,11 +2,11 @@ import { act, renderHook, RenderHookResult, waitFor } from '@testing-library/rea
 import React from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { AppStorageInMemory } from '@/shared/__tests__/app-storage-in-memory';
-import { NotificationPermissionInMemory } from '@/shared/bills-due-badge/__tests__/notification-permission-in-memory';
-import { BillsDueBadgeState } from '@/shared/bills-due-badge/core/bills-due-badge-state';
-import { NotificationPermissionStatuses } from '@/shared/bills-due-badge/core/notification-permission';
 import { useBillsDueBadge } from '@/shared/bills-due-badge/core/use-bills-due-badge';
 import { BillsDueBadgeProvider } from '@/shared/bills-due-badge/presentation/BillsDueBadgeProvider';
+import { NotificationPermissionInMemory } from '@/shared/notification-switch/__tests__/notification-permission-in-memory';
+import { NotificationPermissionStatuses } from '@/shared/notification-switch/core/notification-permission';
+import { NotificationSwitch } from '@/shared/notification-switch/core/notification-switch';
 
 const BILLS_DUE_BADGE_KEY = 'app_settings_bills_due_badge';
 
@@ -19,7 +19,7 @@ describe('useBillsDueBadge', () => {
     permission = NotificationPermissionInMemory();
   });
 
-  const createHook = async (): Promise<RenderHookResult<BillsDueBadgeState, unknown>> =>
+  const createHook = async (): Promise<RenderHookResult<NotificationSwitch, unknown>> =>
     await waitFor(() =>
       renderHook(() => useBillsDueBadge(), {
         wrapper: ({ children }: { children: React.ReactNode }) => (

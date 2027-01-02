@@ -12,11 +12,11 @@ import { useScheduleBillsDueBadge } from '@/flows/presentation/bills-due-badge/u
 import { AppStorageInMemory } from '@/shared/__tests__/app-storage-in-memory';
 import { aStoreItem } from '@/shared/__tests__/store-item-for-test';
 import { AuthenticationContextForTest } from '@/shared/auth/__tests__/AuthenticationContextForTest';
-import { NotificationPermissionInMemory } from '@/shared/bills-due-badge/__tests__/notification-permission-in-memory';
-import { NotificationPermissionStatuses } from '@/shared/bills-due-badge/core/notification-permission';
 import { useBillsDueBadge } from '@/shared/bills-due-badge/core/use-bills-due-badge';
 import { BillsDueBadgeProvider } from '@/shared/bills-due-badge/presentation/BillsDueBadgeProvider';
 import { SETTINGS_CODE } from '@/shared/core/settings-code';
+import { NotificationPermissionInMemory } from '@/shared/notification-switch/__tests__/notification-permission-in-memory';
+import { NotificationPermissionStatuses } from '@/shared/notification-switch/core/notification-permission';
 import { DatabaseForTest, setupDatabaseForTest } from '@/shared/persistence/__tests__/database-for-test';
 import { PowerSyncProviderForTest } from '@/shared/persistence/__tests__/PowerSyncProviderForTest';
 

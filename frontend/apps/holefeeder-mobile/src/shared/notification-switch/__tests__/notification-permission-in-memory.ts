@@ -4,7 +4,7 @@ import {
   NotificationPermissionErrors,
   NotificationPermissionStatus,
   NotificationPermissionStatuses,
-} from '@/shared/bills-due-badge/core/notification-permission';
+} from '@/shared/notification-switch/core/notification-permission';
 
 export type NotificationPermissionInMemory = NotificationPermission & {
   withStatus: (status: NotificationPermissionStatus) => void;

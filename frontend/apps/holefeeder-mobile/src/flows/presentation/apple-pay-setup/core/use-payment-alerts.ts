@@ -4,7 +4,7 @@ import {
   NotificationPermission,
   NotificationPermissionStatus,
   NotificationPermissionStatuses,
-} from '@/shared/bills-due-badge/core/notification-permission';
+} from '@/shared/notification-switch/core/notification-permission';
 
 export const usePaymentAlerts = (permission: NotificationPermission) => {
   const [status, setStatus] = useState<NotificationPermissionStatus>(NotificationPermissionStatuses.undetermined);
