@@ -17,7 +17,7 @@ const defaultFlowForm = (): FlowForm => ({
   description: aString(),
   accountId: anId(),
   categoryId: anId(),
-  tags: [aWord(), aWord()],
+  tags: [`first-${aWord()}`, `second-${aWord()}`],
 });
 
 export const aFlowForm = (overrides?: Partial<FlowForm>): FlowForm => {
