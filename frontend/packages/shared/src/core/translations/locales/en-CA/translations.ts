@@ -111,6 +111,7 @@ export const en = {
     title: 'Manage Cashflows',
   },
   categoryBudgets: {
+    toWatch: 'Budgets to watch',
     left: '{{amount}} left',
     used: 'Budget used',
     over: 'Over by {{amount}}',

@@ -33,7 +33,7 @@ export const CategorySpendingList = () => {
         <AppListForEach data={result.value} keyExtractor={(item) => item.categoryId}>
           {({ item }) => <CategorySpendingCard item={item} budget={CategoryBudgets.find(budgets, item.categoryId)} />}
         </AppListForEach>
-        {budgets.isSuccess && budgets.value.budgets.length > 0 && <BudgetPeriodNote period={budgets.value.period} />}
+        {budgets.isSuccess && budgets.value.budgets.length > 0 && <BudgetPeriodNote period={budgets.value.period} explainsMarker />}
       </AppFieldSection>
     </>
   );

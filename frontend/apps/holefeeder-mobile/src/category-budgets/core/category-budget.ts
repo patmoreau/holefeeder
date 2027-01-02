@@ -52,7 +52,10 @@ const of = (amounts: CategoryAmounts, upcomingAmount: Money, elapsedShare: numbe
 
 const needsAttention = (budget: CategoryBudget): boolean => NEEDS_ATTENTION.includes(budget.status);
 
-const needingAttention = (budgets: CategoryBudget[]): CategoryBudget[] =>
-  budgets.filter(needsAttention).sort((a, b) => b.usedShare - a.usedShare);
+const needingAttention = (budgets: CategoryBudget[], limit?: number): CategoryBudget[] =>
+  budgets
+    .filter(needsAttention)
+    .sort((a, b) => b.usedShare - a.usedShare)
+    .slice(0, limit);
 
 export const CategoryBudget = { of: of, needingAttention: needingAttention } as const;

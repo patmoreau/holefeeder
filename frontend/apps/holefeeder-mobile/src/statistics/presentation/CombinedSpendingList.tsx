@@ -50,7 +50,7 @@ export const CombinedSpendingList = () => {
             )
           }
         </AppListForEach>
-        {budgets.isSuccess && budgets.value.budgets.length > 0 && <BudgetPeriodNote period={budgets.value.period} />}
+        {budgets.isSuccess && budgets.value.budgets.length > 0 && <BudgetPeriodNote period={budgets.value.period} explainsMarker />}
       </AppFieldSection>
     </>
   );

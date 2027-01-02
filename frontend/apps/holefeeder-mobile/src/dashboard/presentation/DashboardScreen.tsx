@@ -4,6 +4,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { type CardLayout } from '@/dashboard/presentation/components/AccountCard';
 import { AccountCardList } from '@/dashboard/presentation/components/AccountCardList';
+import { BudgetsToWatchList } from '@/dashboard/presentation/components/BudgetsToWatchList';
 import { LatestTransactionList } from '@/dashboard/presentation/components/LatestTransactionList';
 import { UpcomingCardList } from '@/dashboard/presentation/components/UpcomingCardList';
 import { useAccountDetails } from '@/dashboard/presentation/core/use-account-details';
@@ -85,6 +86,7 @@ const DashboardScreen = () => {
               </AppReact>
             </AppColumn>
             <PendingPaymentList />
+            <BudgetsToWatchList />
             <LatestTransactionList />
             <UpcomingCardList upcomingFlows={upcomingFlows} />
           </AppList>

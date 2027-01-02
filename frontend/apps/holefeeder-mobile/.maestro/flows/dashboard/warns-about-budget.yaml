@@ -1,0 +1,56 @@
+appId: com.drifterapps.holefeeder
+name: The dashboard warns about a category over its budget
+tags:
+  - regression
+  - dashboard
+---
+- runFlow: ../../subflows/launch-clean.yaml
+- runFlow: ../../subflows/login-injected.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 60000
+- runFlow: ../../subflows/ensure-account.yaml
+- runFlow: ../../subflows/ensure-budgeted-category.yaml
+
+# The purchase stays in the test user's data, so later runs of the same period find the
+# category over its budget already.
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-budget-to-watch'
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: 'dashboard-budget-to-watch'
+    commands:
+      - openLink: holefeeder:///Purchase
+      - extendedWaitUntil:
+          visible:
+            id: 'purchase-screen'
+          timeout: 20000
+      - inputText: '12000'
+      # Categories come in alphabetical order and the form starts on the first one.
+      - assertVisible: 'Budgeted'
+      - tapOn:
+          id: 'purchase-save-button'
+      - extendedWaitUntil:
+          visible:
+            id: 'dashboard-budget-to-watch'
+          timeout: 20000
+- takeScreenshot: dashboard-budget-to-watch
+
+- tapOn:
+    id: 'dashboard-budget-to-watch'
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: 'spending-screen'
+    timeout: 20000
+- tapOn:
+    id: 'spending-back-button'
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 20000

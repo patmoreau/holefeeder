@@ -113,6 +113,7 @@ export const fr: TranslationStructure = {
     title: 'Gérer les flux de trésorerie',
   },
   categoryBudgets: {
+    toWatch: 'Budgets à surveiller',
     left: 'Il reste {{amount}}',
     used: 'Budget utilisé',
     over: 'Dépassé de {{amount}}',

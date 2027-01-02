@@ -1,4 +1,6 @@
 import {
+  accessibilityAddTraits,
+  accessibilityElement,
   background,
   border,
   cornerRadius,
@@ -68,5 +70,7 @@ export const AppModifiers = {
   ignoreTopSafeArea: ignoreSafeArea({ regions: 'container', edges: 'top' }),
   singleLine: lineLimit(1),
   shrinkToFit: (smallestScale: number) => minimumScaleFactor(smallestScale),
+  readAsOne: accessibilityElement('combine'),
+  readAsButton: accessibilityAddTraits(['isButton']),
   centerText: multilineTextAlignment('center'),
 } as const;

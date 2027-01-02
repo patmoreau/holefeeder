@@ -77,5 +77,15 @@ describe('CategoryBudget', () => {
 
       expect(CategoryBudget.needingAttention([budgetOf(10), watch, budgetOf(250), expected, over])).toEqual([over, expected, watch]);
     });
+
+    it('keeps only the most used ones up to a limit', () => {
+      const budgets = [210, 260, 230, 300].map((spent) => budgetOf(spent));
+
+      expect(CategoryBudget.needingAttention(budgets, 3).map((budget) => budget.spentAmount)).toEqual([300, 260, 230]);
+    });
+
+    it('is empty when every budget is on track', () => {
+      expect(CategoryBudget.needingAttention([budgetOf(0), budgetOf(199)], 3)).toEqual([]);
+    });
   });
 });
