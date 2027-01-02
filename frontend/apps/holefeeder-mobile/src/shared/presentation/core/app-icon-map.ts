@@ -55,6 +55,7 @@ const universalIconMapping = {
   add: { ios: 'plus', android: Add },
   addCircle: { ios: 'plus.circle', android: AddCircle },
   back: { ios: 'chevron.backward', android: ChevronLeft },
+  budgetWarnings: { ios: 'bell.badge', android: Notifications },
   billsDueBadge: { ios: 'app.badge', android: Notifications },
   calendar: { ios: 'calendar', android: CalendarToday },
   cancel: { ios: 'xmark.circle', android: Cancel },

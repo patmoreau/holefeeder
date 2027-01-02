@@ -11,3 +11,4 @@ export const cancelScheduledNotificationAsync = jest.fn();
 export const scheduleNotificationAsync = jest.fn();
 export const useLastNotificationResponse = jest.fn();
 export const clearLastNotificationResponse = jest.fn();
+export const setNotificationHandler = jest.fn();

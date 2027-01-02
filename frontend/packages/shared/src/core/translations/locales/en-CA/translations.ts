@@ -122,6 +122,17 @@ export const en = {
     daysLeft_other: '{{count}} days left.',
     lastDay: 'Last day of the period.',
     markerNote: 'The vertical line shows how far along the period is. A bar past it is moving faster than time.',
+    warning: {
+      title: '{{category}}: {{percentage}}% of budget',
+      titleOverExpected: '{{category}}: expected over budget',
+      titleOver: '{{category}}: over budget',
+      left_one: '{{amount}} left for 1 more day.',
+      left_other: '{{amount}} left for the next {{count}} days.',
+      leftLastDay: '{{amount}} left on the last day of the period.',
+      used: 'Nothing left to spend this period.',
+      overExpected: 'Will go over by {{amount}} with the upcoming bills.',
+      over: 'Over by {{amount}} this period.',
+    },
     purchase: {
       leaves: '{{amount}} left after this purchase',
       usesAll: 'This purchase uses the rest of the budget',
@@ -356,6 +367,9 @@ export const en = {
     billsDueBadge: 'Badge for bills due',
     billsDueBadgeFooter: 'Shows on the app icon how many bills are due today or overdue.',
     billsDueBadgeDenied: 'Badges are turned off for Holefeeder in iOS Settings.',
+    budgetWarnings: 'Budget warnings',
+    budgetWarningsFooter: 'Notifies you once per period when a category gets close to its budget, and once when it goes over.',
+    budgetWarningsDenied: 'Notifications are turned off for Holefeeder in iOS Settings.',
     openSettings: 'Open Settings',
   },
   billsDueWidget: {

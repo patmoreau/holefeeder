@@ -124,6 +124,17 @@ export const fr: TranslationStructure = {
     daysLeft_other: '{{count}} jours restants.',
     lastDay: 'Dernier jour de la période.',
     markerNote: 'Le trait vertical indique où en est la période. Une barre qui le dépasse avance plus vite que le temps.',
+    warning: {
+      title: '{{category}} : {{percentage}} % du budget',
+      titleOverExpected: '{{category}} : dépassement prévu',
+      titleOver: '{{category}} : budget dépassé',
+      left_one: 'Il reste {{amount}} pour encore 1 jour.',
+      left_other: 'Il reste {{amount}} pour les {{count}} prochains jours.',
+      leftLastDay: 'Il reste {{amount}} pour le dernier jour de la période.',
+      used: 'Plus rien à dépenser cette période.',
+      overExpected: 'Dépassement prévu de {{amount}} avec les factures à venir.',
+      over: 'Dépassé de {{amount}} cette période.',
+    },
     purchase: {
       leaves: 'Il restera {{amount}} après cet achat',
       usesAll: 'Cet achat utilise le reste du budget',
@@ -359,6 +370,9 @@ export const fr: TranslationStructure = {
     billsDueBadge: 'Pastille des factures dues',
     billsDueBadgeFooter: "Affiche sur l'icône de l'app le nombre de factures dues aujourd'hui ou en retard.",
     billsDueBadgeDenied: 'Les pastilles sont désactivées pour Holefeeder dans les Réglages iOS.',
+    budgetWarnings: 'Alertes de budget',
+    budgetWarningsFooter: 'Vous avertit une fois par période quand une catégorie approche de son budget, et une fois quand elle le dépasse.',
+    budgetWarningsDenied: 'Les notifications sont désactivées pour Holefeeder dans les Réglages iOS.',
     openSettings: 'Ouvrir les Réglages',
   },
   billsDueWidget: {

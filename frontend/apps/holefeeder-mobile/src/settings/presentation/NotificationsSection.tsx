@@ -1,40 +1,34 @@
 import { useTranslation } from 'react-i18next';
 import { tk } from '@/i18n/translations';
 import { useBillsDueBadge } from '@/shared/bills-due-badge/core/use-bills-due-badge';
-import { AppButtonVariant } from '@/shared/presentation/components/AppButtonVariant';
-import { AppButton } from '@/shared/presentation/components/native/AppButton';
-import { AppColumn } from '@/shared/presentation/components/native/AppColumn';
-import { AppField } from '@/shared/presentation/components/native/AppField';
+import { useBudgetWarnings } from '@/shared/budget-warnings/core/use-budget-warnings';
 import { AppFieldSection } from '@/shared/presentation/components/native/AppFieldSection';
-import { AppFieldSectionFooter } from '@/shared/presentation/components/native/AppFieldSectionFooter';
-import { AppSwitch } from '@/shared/presentation/components/native/AppSwitch';
-import { AppText } from '@/shared/presentation/components/native/AppText';
 import { AppIconMap } from '@/shared/presentation/core/app-icon-map';
+import { NotificationSwitchField } from './NotificationSwitchField';
 
 export function NotificationsSection() {
   const { t } = useTranslation();
-  const { enabled, denied, setEnabled, openSettings } = useBillsDueBadge();
+  const billsDueBadge = useBillsDueBadge();
+  const budgetWarnings = useBudgetWarnings();
 
   return (
     <AppFieldSection title={t(tk.notificationsSection.title)}>
-      <AppField label={t(tk.notificationsSection.billsDueBadge)} icon={AppIconMap.billsDueBadge}>
-        <AppSwitch value={enabled} onChange={setEnabled} testID="settings-bills-due-badge-toggle" />
-      </AppField>
-      <AppFieldSectionFooter>
-        {denied ? (
-          <AppColumn alignment="start">
-            <AppText variant="footnote">{t(tk.notificationsSection.billsDueBadgeDenied)}</AppText>
-            <AppButton
-              label={t(tk.notificationsSection.openSettings)}
-              variant={AppButtonVariant.link}
-              onPress={openSettings}
-              testID="settings-bills-due-badge-open-settings"
-            />
-          </AppColumn>
-        ) : (
-          <AppText variant="footnote">{t(tk.notificationsSection.billsDueBadgeFooter)}</AppText>
-        )}
-      </AppFieldSectionFooter>
+      <NotificationSwitchField
+        state={billsDueBadge}
+        icon={AppIconMap.billsDueBadge}
+        label={t(tk.notificationsSection.billsDueBadge)}
+        note={t(tk.notificationsSection.billsDueBadgeFooter)}
+        deniedNote={t(tk.notificationsSection.billsDueBadgeDenied)}
+        testID="settings-bills-due-badge"
+      />
+      <NotificationSwitchField
+        state={budgetWarnings}
+        icon={AppIconMap.budgetWarnings}
+        label={t(tk.notificationsSection.budgetWarnings)}
+        note={t(tk.notificationsSection.budgetWarningsFooter)}
+        deniedNote={t(tk.notificationsSection.budgetWarningsDenied)}
+        testID="settings-budget-warnings"
+      />
     </AppFieldSection>
   );
 }

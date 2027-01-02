@@ -1,0 +1,37 @@
+appId: com.drifterapps.holefeeder
+name: Turning on budget warnings in Settings
+tags:
+  - regression
+  - notifications
+---
+- clearState
+- clearKeychain
+- launchApp:
+    permissions:
+      notifications: allow
+- runFlow: ../../subflows/login-injected.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'dashboard-screen'
+    timeout: 60000
+
+- tapOn:
+    id: 'tabs-settings'
+- scrollUntilVisible:
+    element:
+      id: 'settings-budget-warnings-toggle'
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- assertVisible:
+    id: 'settings-budget-warnings-toggle'
+    checked: false
+
+- tapOn:
+    id: 'settings-budget-warnings-toggle'
+
+- assertVisible:
+    id: 'settings-budget-warnings-toggle'
+    checked: true
+
+- takeScreenshot: budget-warnings-on

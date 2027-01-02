@@ -13,6 +13,7 @@ import { useAuth } from '@/shared/auth/core/use-auth';
 import { AuthenticationProvider } from '@/shared/auth/presentation/AuthenticationProvider';
 import { E2eAuthenticationProvider } from '@/shared/auth/presentation/E2eAuthenticationProvider';
 import { BillsDueBadgeProvider } from '@/shared/bills-due-badge/presentation/BillsDueBadgeProvider';
+import { BudgetWarningsProvider } from '@/shared/budget-warnings/presentation/BudgetWarningsProvider';
 import { loggerFactoryForReactNative } from '@/shared/core/logger/logger-factory-for-react-native';
 import { LanguageProvider } from '@/shared/language/presentation/LanguageProvider';
 import { NotificationPermissionWithExpoNotifications } from '@/shared/notification-switch/notifications/notification-permission-with-expo-notifications';
@@ -40,6 +41,7 @@ const AuthProvider = E2eConfig.isEnabled() ? E2eAuthenticationProvider : Authent
 const appStorage = AppStorageInMmkv();
 
 const notificationPermission = NotificationPermissionWithExpoNotifications();
+const alertPermission = NotificationPermissionWithExpoNotifications('alert');
 
 type UserRepositoryProviderProps = {
   children: ReactNode;
@@ -116,15 +118,17 @@ const RootLayout = () => {
               <InsightsRangeProvider storage={appStorage}>
                 <ProjectionChoicesProvider storage={appStorage}>
                   <BillsDueBadgeProvider storage={appStorage} permission={notificationPermission}>
-                    <AuthProvider config={config.value.authConfig} storage={appStorage}>
-                      <PowerSyncAuthProvider database={database} config={config.value}>
-                        <UserRepositoryProvider database={database} storage={appStorage}>
-                          <RegistrationProvider apiConfig={config.value.apiConfig} storage={appStorage}>
-                            <HolefeederContent />
-                          </RegistrationProvider>
-                        </UserRepositoryProvider>
-                      </PowerSyncAuthProvider>
-                    </AuthProvider>
+                    <BudgetWarningsProvider storage={appStorage} permission={alertPermission}>
+                      <AuthProvider config={config.value.authConfig} storage={appStorage}>
+                        <PowerSyncAuthProvider database={database} config={config.value}>
+                          <UserRepositoryProvider database={database} storage={appStorage}>
+                            <RegistrationProvider apiConfig={config.value.apiConfig} storage={appStorage}>
+                              <HolefeederContent />
+                            </RegistrationProvider>
+                          </UserRepositoryProvider>
+                        </PowerSyncAuthProvider>
+                      </AuthProvider>
+                    </BudgetWarningsProvider>
                   </BillsDueBadgeProvider>
                 </ProjectionChoicesProvider>
               </InsightsRangeProvider>

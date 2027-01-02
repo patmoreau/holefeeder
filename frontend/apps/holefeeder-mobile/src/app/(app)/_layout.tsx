@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
+import { BudgetWarnings } from '@/category-budgets/presentation/BudgetWarnings';
 import { HomeScreenWidgets } from '@/dashboard/presentation/HomeScreenWidgets';
 import { E2ePaymentLink } from '@/flows/events/payment-captured/E2ePaymentLink';
 import { PaymentCapturedListener } from '@/flows/events/payment-captured/PaymentCapturedListener';
@@ -20,6 +21,7 @@ const AppLayout = () => {
   return (
     <>
       <BillsDueBadgeScheduler />
+      <BudgetWarnings />
       <PaymentCapturedListener />
       {E2eConfig.isEnabled() && <E2ePaymentLink />}
       {Platform.OS === 'ios' && <HomeScreenWidgets />}

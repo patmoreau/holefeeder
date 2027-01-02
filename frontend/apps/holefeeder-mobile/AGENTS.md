@@ -61,7 +61,7 @@ The app relies on feature-based modules to isolate domain logic and UI alongside
 src/[feature]/            ← Feature modules (e.g. accounts/, flows/, settings/, statistics/, dashboard/, summary/, user-registration/)
   core/         ← Entities, value objects, repository interfaces, use cases (not all features have this)
   persistence/  ← PowerSync implementations of repository interfaces (not all features have this)
-  notifications/ ← expo-notifications implementations of core ports (flows/: the badge scheduler)
+  notifications/ ← expo-notifications implementations of core ports (flows/: the badge scheduler, category-budgets/: the budget warnings)
   events/       ← Consumers of events from outside the app (flows/: payments captured by Shortcuts)
   widgets/      ← expo-widgets home screen widgets and their core port adapters (dashboard/: the bills due and spending widgets)
   presentation/ ← Feature-specific UI and presentation hooks
@@ -72,6 +72,7 @@ src/shared/               ← Cross-cutting shared modules
                   Money, Id, Result and Settings come from @holefeeder/shared/core
   hooks/        ← Cross-cutting React hooks
   bills-due-badge/ ← Bills due badge switch provider (settings + flows)
+  budget-warnings/ ← Budget warnings switch provider (settings + category-budgets)
   notification-switch/ ← Saved on/off switch tied to the iOS notification permission
   language/     ← Language selection state and provider
   persistence/  ← App-wide PowerSync db schema and utilities
