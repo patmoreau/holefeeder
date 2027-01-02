@@ -4,6 +4,7 @@ using Holefeeder.Service;
 using Holefeeder.Service.Accounts;
 using Holefeeder.Service.Cashflows;
 using Holefeeder.Service.Categories;
+using Holefeeder.Service.CategoryBudgets;
 using Holefeeder.Service.Dashboard;
 using Holefeeder.Service.ErrorHandling;
 using Holefeeder.Service.Extensions;
@@ -66,6 +67,7 @@ builder.Services
     .AddTransactionsServices()
     .AddSettingsServices()
     .AddCategoriesServices()
+    .AddCategoryBudgetsServices()
     .AddUsersServices()
     .AddSyncServices()
     .AddMyDataServices()
@@ -129,6 +131,7 @@ app
     .MapTransactionsEndpoints()
     .MapSettingsEndpoints()
     .MapCategoriesEndpoints()
+    .MapCategoryBudgetsEndpoints()
     .MapUsersEndpoints()
     .MapSyncEndpoints()
     .MapMyDataEndpoints()
