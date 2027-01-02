@@ -19,33 +19,21 @@ public class GetProjectionComponent(ServerForTest server, ITestOutputHelper test
     private User _user = null!;
 
     [Fact]
-    public Task WhenProjectingTheAverage() =>
-        ScenarioRunner.Create("Projecting the average of the last periods", _scenarioOutput)
+    public Task WhenProjectingTheBudgetsAndUpcomingBills() =>
+        ScenarioRunner.Create("Projecting the budgets and the upcoming bills", _scenarioOutput)
             .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
-            .And("the user earned and spent over the last three completed months", TheUserEarnedAndSpent)
-            .And("another user earned and spent too", AnotherUserEarnedAndSpent)
+            .And("the user has a budget, a salary, a rent and a yearly insurance", TheUserPlannedTheirBudget)
+            .And("another user planned too", AnotherUserPlannedToo)
             .When("the user gets the projection of three periods", () => GettingTheProjection("periods=3"))
-            .Then<HttpResponseMessage>("the average is projected from the current period on", TheAverageIsProjected)
+            .Then<HttpResponseMessage>("each period holds its own budgets and bills", EachPeriodHoldsItsOwnBudgetsAndBills)
             .PlayAsync();
 
     [Fact]
-    public Task WhenProjectingTheLastPeriod() =>
-        ScenarioRunner.Create("Projecting the last completed period", _scenarioOutput)
-            .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
-            .And("the user earned and spent over the last three completed months", TheUserEarnedAndSpent)
-            .When("the user gets the projection of the last period", () => GettingTheProjection("periods=3&baseline=lastPeriod"))
-            .Then<HttpResponseMessage>("the last completed month is projected", TheLastCompletedMonthIsProjected)
-            .PlayAsync();
-
-    [Theory]
-    [InlineData("periods=4", "insights-period-count-invalid")]
-    [InlineData("baseline=median", "insights-projection-baseline-invalid")]
-    [InlineData("periods=4&baseline=median", "insights-period-count-invalid", "insights-projection-baseline-invalid")]
-    public Task WhenTheRequestIsInvalid(string query, params string[] expectedCodes) =>
+    public Task WhenTheNumberOfPeriodsIsNotOffered() =>
         ScenarioRunner.Create("Getting a projection that is not offered", _scenarioOutput)
             .Given("a registered user with monthly settings", ARegisteredUserWithMonthlySettings)
-            .When("the user gets a projection that is not offered", () => GettingTheProjection(query))
-            .Then<HttpResponseMessage>("each invalid value is reported", response => EachInvalidValueIsReported(response, expectedCodes))
+            .When("the user gets a projection of four periods", () => GettingTheProjection("periods=4"))
+            .Then<HttpResponseMessage>("the invalid value is reported", TheInvalidValueIsReported)
             .PlayAsync();
 
     private async Task ARegisteredUserWithMonthlySettings()
@@ -55,27 +43,30 @@ public class GetProjectionComponent(ServerForTest server, ITestOutputHelper test
             """{"effectiveDate":"2026-01-01","intervalType":"monthly","frequency":1}""");
     }
 
-    private async Task TheUserEarnedAndSpent()
+    private async Task TheUserPlannedTheirBudget()
     {
         var budget = new BudgetForTest(_user, server.Database);
         var salary = await budget.ACategoryAsync(CategoryType.Gain);
-        var food = await budget.ACategoryAsync(CategoryType.Expense);
-        var transferIn = await budget.ACategoryAsync(CategoryType.Gain, system: true);
-        var transferOut = await budget.ACategoryAsync(CategoryType.Expense, system: true);
-        await budget.ATransactionAsync(salary, new DateOnly(2026, 8, 15), 3000m);
-        await budget.ATransactionAsync(food, new DateOnly(2026, 9, 2), 1500m);
-        await budget.ATransactionAsync(salary, new DateOnly(2026, 10, 1), 3000m);
-        await budget.ATransactionAsync(food, new DateOnly(2026, 10, 31), 3300m);
-        await budget.ATransactionAsync(transferIn, new DateOnly(2026, 10, 5), 700m);
-        await budget.ATransactionAsync(transferOut, new DateOnly(2026, 10, 5), 800m);
-        await budget.ATransactionAsync(salary, new DateOnly(2026, 11, 1), 9999m);
+        var food = await budget.ACategoryAsync(CategoryType.Expense, budget: 500m);
+        var housing = await budget.ACategoryAsync(CategoryType.Expense);
+        var insurance = await budget.ACategoryAsync(CategoryType.Expense, budget: 100m);
+        var transferOut = await budget.ACategoryAsync(CategoryType.Expense, system: true, budget: 800m);
+        await budget.ACashflowAsync(salary, new DateOnly(2026, 11, 20), IntervalType.Monthly, 1, 3000m);
+        var rent = await budget.ACashflowAsync(housing, new DateOnly(2026, 10, 1), IntervalType.Monthly, 1, 1450m);
+        await budget.APaymentAsync(rent, housing, new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 1), 1450m);
+        await budget.ACashflowAsync(insurance, new DateOnly(2026, 12, 5), IntervalType.Yearly, 1, 1200m);
+        await budget.ACashflowAsync(transferOut, new DateOnly(2026, 11, 20), IntervalType.Monthly, 1, 900m);
+        await budget.ACashflowAsync(food, new DateOnly(2026, 11, 20), IntervalType.Monthly, 1, 7777m, inactive: true);
+        await budget.ATransactionAsync(food, new DateOnly(2026, 10, 31), 420m);
+        await budget.ATransactionAsync(food, new DateOnly(2026, 11, 2), 620.50m);
     }
 
-    private async Task AnotherUserEarnedAndSpent()
+    private async Task AnotherUserPlannedToo()
     {
         var other = await AUser().SavedInDbAsync(server.Database);
         var budget = new BudgetForTest(other, server.Database);
-        await budget.ATransactionAsync(await budget.ACategoryAsync(CategoryType.Gain), new DateOnly(2026, 10, 1), 5555m);
+        var category = await budget.ACategoryAsync(CategoryType.Expense, budget: 5555m);
+        await budget.ACashflowAsync(category, new DateOnly(2026, 11, 20), IntervalType.Monthly, 1, 6666m);
     }
 
     private async Task<HttpResponseMessage> GettingTheProjection(string query)
@@ -84,43 +75,31 @@ public class GetProjectionComponent(ServerForTest server, ITestOutputHelper test
         return await client.GetAsync(new Uri($"/api/v2/insights/projection?{query}&asOfDate=2026-11-15", UriKind.Relative));
     }
 
-    private static async Task TheAverageIsProjected(Ensure<HttpResponseMessage> response)
+    private static async Task EachPeriodHoldsItsOwnBudgetsAndBills(Ensure<HttpResponseMessage> response)
     {
         response.Should().BeValid();
         response.Value.StatusCode.Should().Be(HttpStatusCode.OK);
         var projection = await response.Value.Content.ReadFromJsonAsync<ProjectionJson>();
         projection.Should().BeEquivalentTo(
             new ProjectionJson(
-                3, MonthOf(new DateOnly(2026, 10, 1)), 2000m, 1600m, 400m,
+                true,
+                [new PeriodFlowJson(MonthOf(new DateOnly(2026, 10, 1)), 0m, 420m, -420m)],
                 [
-                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 8, 1)), 3000m, 0m, 3000m),
-                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 9, 1)), 0m, 1500m, -1500m),
-                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 10, 1)), 3000m, 3300m, -300m)
+                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 11, 1)), 3000m, 2170.50m, 829.50m),
+                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 12, 1)), 3000m, 3150m, -150m),
+                    new PeriodFlowJson(MonthOf(new DateOnly(2027, 1, 1)), 3000m, 2050m, 950m)
                 ],
-                [
-                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 11, 1)), 2000m, 1600m, 400m),
-                    new PeriodFlowJson(MonthOf(new DateOnly(2026, 12, 1)), 2000m, 1600m, 400m),
-                    new PeriodFlowJson(MonthOf(new DateOnly(2027, 1, 1)), 2000m, 1600m, 400m)
-                ],
-                6000m, 4800m, 1200m,
+                9000m, 7370.50m, 1629.50m,
                 [new RangeOptionJson(3, new RangeJson("month", 3)), new RangeOptionJson(6, new RangeJson("month", 6)), new RangeOptionJson(12, new RangeJson("year", 1))]),
             options => options.WithStrictOrdering());
     }
 
-    private static async Task TheLastCompletedMonthIsProjected(Ensure<HttpResponseMessage> response)
-    {
-        response.Should().BeValid();
-        response.Value.StatusCode.Should().Be(HttpStatusCode.OK);
-        var projection = await response.Value.Content.ReadFromJsonAsync<ProjectionJson>();
-        projection.Should().BeEquivalentTo(new { BaselinePeriods = 1, Income = 3000m, Spending = 3300m, Net = -300m, TotalNet = -900m });
-    }
-
-    private static async Task EachInvalidValueIsReported(Ensure<HttpResponseMessage> response, string[] expectedCodes)
+    private static async Task TheInvalidValueIsReported(Ensure<HttpResponseMessage> response)
     {
         response.Should().BeValid();
         response.Value.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Value.Content.ReadFromJsonAsync<ValidationProblemJson>();
-        problem!.Errors.Keys.Should().BeEquivalentTo(expectedCodes);
+        problem!.Errors.Keys.Should().Equal("insights-period-count-invalid");
     }
 
     private static PeriodJson MonthOf(DateOnly start) => new(start, start.AddMonths(1).AddDays(-1));
@@ -128,11 +107,7 @@ public class GetProjectionComponent(ServerForTest server, ITestOutputHelper test
     private sealed record ValidationProblemJson(Dictionary<string, string[]> Errors);
 
     private sealed record ProjectionJson(
-        int BaselinePeriods,
-        PeriodJson LastCompletedPeriod,
-        decimal Income,
-        decimal Spending,
-        decimal Net,
+        bool HasPlan,
         IReadOnlyList<PeriodFlowJson> History,
         IReadOnlyList<PeriodFlowJson> Series,
         decimal TotalIncome,

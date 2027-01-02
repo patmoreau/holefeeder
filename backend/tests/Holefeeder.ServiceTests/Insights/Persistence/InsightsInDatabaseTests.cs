@@ -101,6 +101,45 @@ public class InsightsInDatabaseTests(DatabaseForTest database, ITestOutputHelper
         result.Should().BeFailure().And.WithError(InsightsErrors.ReadFailed);
     }
 
+    [Theory]
+    [InlineData("Expense")]
+    [InlineData("Gain")]
+    public async Task GetSchedulesAsync_ReturnsTheUsersActiveSchedulesOfTheTypeWithTheirLastPayment(string typeName)
+    {
+        var type = Enum.Parse<CategoryType>(typeName);
+        var otherType = type == CategoryType.Gain ? CategoryType.Expense : CategoryType.Gain;
+        var user = await AUser().SavedInDbAsync(database);
+        var budget = new BudgetForTest(user, database);
+        var category = await budget.ACategoryAsync(type);
+        var account = Id.Valid(await budget.TheAccountAsync());
+        var monthly = await budget.ACashflowAsync(category, Today.AddDays(-40), IntervalType.Monthly, 1, 1450m);
+        await budget.APaymentAsync(monthly, category, Today.AddDays(-38), Today.AddDays(-40), 1400m);
+        await budget.ACashflowAsync(category, Today, IntervalType.OneTime, 1, 65.25m);
+        await budget.ACashflowAsync(category, Today, IntervalType.Monthly, 1, 12m, inactive: true);
+        await budget.ACashflowAsync(await budget.ACategoryAsync(otherType), Today, IntervalType.Monthly, 1, 13m);
+        await budget.ACashflowAsync(await budget.ACategoryAsync(type, system: true), Today, IntervalType.Monthly, 1, 14m);
+        var otherBudget = new BudgetForTest(await AUser().SavedInDbAsync(database), database);
+        await otherBudget.ACashflowAsync(await otherBudget.ACategoryAsync(type), Today, IntervalType.Monthly, 1, 99m);
+
+        var result = await _repository.GetSchedulesAsync(user, type, CancellationToken.None);
+
+        result.Should().BeSuccessful();
+        result.Value.Should().BeEquivalentTo([
+            new CategorySchedule(Id.Valid(category), new CashflowSchedule(
+                account, Today.AddDays(-40), IntervalType.Monthly, 1, 1450m, type, Today.AddDays(-38), Today.AddDays(-40))),
+            new CategorySchedule(Id.Valid(category), new CashflowSchedule(
+                account, Today, IntervalType.OneTime, 1, 65.25m, type, null, null))
+        ]);
+    }
+
+    [Fact]
+    public async Task GetSchedulesAsync_Fails_WhenDatabaseIsUnreachable()
+    {
+        var result = await Unreachable().GetSchedulesAsync(AUser(), CategoryType.Expense, CancellationToken.None);
+
+        result.Should().BeFailure().And.WithError(InsightsErrors.ReadFailed);
+    }
+
     private InsightsInDatabase Unreachable() =>
         new(database.BadDataSource, new LoggerForTest<InsightsInDatabase>(testOutputHelper));
 }

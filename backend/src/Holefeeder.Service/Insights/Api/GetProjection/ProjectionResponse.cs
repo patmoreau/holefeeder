@@ -3,11 +3,7 @@ using Holefeeder.Service.Insights.Core.GetProjection;
 namespace Holefeeder.Service.Insights.Api.GetProjection;
 
 internal sealed record ProjectionResponse(
-    int BaselinePeriods,
-    PeriodResponse LastCompletedPeriod,
-    decimal Income,
-    decimal Spending,
-    decimal Net,
+    bool HasPlan,
     IReadOnlyList<PeriodFlowResponse> History,
     IReadOnlyList<PeriodFlowResponse> Series,
     decimal TotalIncome,
@@ -17,11 +13,7 @@ internal sealed record ProjectionResponse(
 {
     public static ProjectionResponse From(Projection projection) =>
         new(
-            projection.BaselinePeriods,
-            new PeriodResponse(projection.LastCompletedPeriod.Start, projection.LastCompletedPeriod.End),
-            projection.Income,
-            projection.Spending,
-            projection.Net,
+            projection.HasPlan,
             projection.History.Select(PeriodFlowResponse.From).ToList(),
             projection.Series.Select(PeriodFlowResponse.From).ToList(),
             projection.TotalIncome,

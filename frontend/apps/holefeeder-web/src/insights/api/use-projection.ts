@@ -1,6 +1,6 @@
 import { today } from '@holefeeder/shared/core';
 import { useApiQuery } from '@/shared/api/use-api-query';
-import { Projection, type ProjectionBaseline } from '../domain/projection';
+import { Projection } from '../domain/projection';
 
-export const useProjection = (baseline: ProjectionBaseline, periods: number) =>
-  useApiQuery(`/api/v2/insights/projection?periods=${periods}&baseline=${baseline}&asOfDate=${today()}`, Projection.valid);
+export const useProjection = (periods: number) =>
+  useApiQuery(`/api/v2/insights/projection?periods=${periods}&asOfDate=${today()}`, Projection.valid);

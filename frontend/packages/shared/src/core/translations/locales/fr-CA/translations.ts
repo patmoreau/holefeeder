@@ -463,6 +463,9 @@ export const fr: TranslationStructure = {
         'Moyenne de vos {{count}} dernières périodes terminées : {{income}} de revenus et {{expenses}} de dépenses par période',
       lastPeriodNote: 'Dernière période terminée, {{period}} : {{income}} de revenus et {{expenses}} de dépenses par période',
       empty: 'Pas encore assez d’historique. Votre projection s’affichera dès que vous aurez terminé une période.',
+      plannedNote: 'Selon vos budgets et vos factures à venir',
+      nothingPlanned:
+        'Rien de prévu pour l’instant. Ajoutez des budgets à vos catégories, ou des revenus et factures récurrents, pour voir votre projection.',
       loadFailed: 'La projection n’a pas pu être chargée.',
     },
     range: {

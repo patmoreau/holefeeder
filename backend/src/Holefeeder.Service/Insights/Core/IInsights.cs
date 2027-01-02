@@ -12,4 +12,6 @@ internal interface IInsights
     Task<Result<IReadOnlyList<InsightCategory>>> GetCategoriesAsync(User user, CategoryType type, CancellationToken cancellationToken);
 
     Task<Result<IReadOnlyList<InsightEntry>>> GetEntriesAsync(User user, CategoryType type, CancellationToken cancellationToken);
+
+    Task<Result<IReadOnlyList<CategorySchedule>>> GetSchedulesAsync(User user, CategoryType type, CancellationToken cancellationToken);
 }

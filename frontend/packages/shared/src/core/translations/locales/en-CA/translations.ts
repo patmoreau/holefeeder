@@ -459,6 +459,8 @@ export const en = {
       averageNote_other: 'Average of your last {{count}} completed periods: {{income}} income, {{expenses}} expenses per period',
       lastPeriodNote: 'Last completed period, {{period}}: {{income}} income, {{expenses}} expenses per period',
       empty: 'Not enough history yet. Your projection will show once you complete a period.',
+      plannedNote: 'Based on your budgets and upcoming bills',
+      nothingPlanned: 'Nothing planned yet. Add budgets to your categories, or recurring income and bills, to see your projection.',
       loadFailed: 'The projection could not be loaded.',
     },
     range: {

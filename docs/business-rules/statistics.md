@@ -150,31 +150,29 @@ period and the income vs expenses series behind the chart. The backend mirror of
 
 ## Insights Projection (backend — insights)
 
-`GET api/v2/insights/projection?periods=3|6|12&baseline=average|lastPeriod` — the web
-Projection card: the past periods, then what the coming ones look like if income and
-spending stay as they were.
+`GET api/v2/insights/projection?periods=3|6|12` — the web Projection card: the past
+periods, then what the coming ones hold according to the budgets and the upcoming bills.
+The past never feeds the projection.
 
 **Rules:**
 
-- Only **non-system** categories count, so transfers are excluded.
-- **`baseline`** is `average` (default), the mean of the last N completed periods, N
-  being the projected **`periods`** (default 6), or `lastPeriod`, the last completed
-  period alone. Any other value of either is rejected with 400.
-- The current period is unfinished, so it is never part of the baseline; neither are
-  future transactions.
-- The average starts at the first period with income or spending when the history is
-  shorter than N. From there on, a period with no transactions counts as 0.
-- **`income`**, **`spending`** and **`net`** are the baseline of one period, rounded to
-  cents. The projection multiplies the rounded amounts, so the totals match them.
+- Only **non-system** categories count, so transfers are excluded, and so are cancelled
+  recurring flows.
+- **`periods`** (default 6) is how many periods are projected, and at most how many past
+  ones are listed. Any other value is rejected with 400.
+- **`series`** holds the projected periods, oldest first, **starting with the current
+  one**. Each has its own amounts:
+  - **Spending**: for each expense category, the transactions dated in the period plus
+    the unpaid bills due in it, or the category's budget when that is higher. Bills
+    count inside the budget, not on top of it. A budget of 0 means not budgeted.
+  - **Income**: the transactions dated in the period plus the recurring income due in
+    it. The budget of an income category is ignored.
+  - Overdue bills and income count in the **current period only**.
 - **`history`** holds the last N completed periods with their real amounts, oldest
-  first, whatever the baseline. It starts at the first period with income or spending.
-- **`series`** holds the N projected periods, oldest first, **starting with the current
-  one**, each with the baseline amounts. What the current period really holds so far is
-  not shown, as it would look like a drop.
+  first. It starts at the first period with income or spending.
 - **`totalIncome`**, **`totalSpending`** and **`totalNet`** sum the projected periods.
-- **`baselinePeriods`** is how many completed periods the baseline covers; **0** means
-  there is no completed period since the first activity, so nothing to project from.
-  **`lastCompletedPeriod`** is the period before the current one.
+- **`hasPlan`** is false when no expense category has a budget and no recurring flow is
+  due by the end of the last projected period; the card then shows a message.
 - Periods follow the user's settings; a `oneTime` budget steps one day at a time.
 - **`ranges`** describes the offered counts as in the
   [Insights Overview](#insights-overview-backend--insights).

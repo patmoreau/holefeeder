@@ -44,25 +44,30 @@ const flow = (index: number, income: number, spending: number) => ({
 
 const cents = (value: number) => Math.round(value * 100) / 100;
 
-const aProjection = (income: number, spending: number, overrides: Record<string, unknown> = {}) => ({
-  baselinePeriods: 6,
-  lastCompletedPeriod: { start: '2026-10-01', end: '2026-10-31' },
-  income: income,
-  spending: spending,
-  net: cents(income - spending),
+const sumOf = (series: ReturnType<typeof flow>[], amount: 'income' | 'spending' | 'net') =>
+  cents(series.reduce((sum, period) => sum + period[amount], 0));
+
+const aProjection = ({ series = planned, ...overrides }: { series?: ReturnType<typeof flow>[] } & Record<string, unknown> = {}) => ({
+  hasPlan: true,
   history: [flow(4, 4700, 4269.41), flow(5, 4800, 3600), flow(6, 4800, 4100), flow(7, 5200, 3900), flow(8, 4800, 5325), flow(9, 3900, 4420)],
-  series: Array.from({ length: 6 }, (_, index) => flow(november + index, income, spending)),
-  totalIncome: cents(income * 6),
-  totalSpending: cents(spending * 6),
-  totalNet: cents((income - spending) * 6),
+  series: series,
+  totalIncome: sumOf(series, 'income'),
+  totalSpending: sumOf(series, 'spending'),
+  totalNet: sumOf(series, 'net'),
   ranges: ranges,
   ...overrides,
 });
 
-const average = aProjection(4700, 4269.41);
-const lastPeriod = aProjection(3900, 4420, { baselinePeriods: 1 });
+const planned = [
+  flow(november, 4700, 3980.25),
+  flow(november + 1, 4700, 5180.25),
+  flow(november + 2, 7050, 3980.25),
+  flow(november + 3, 4700, 3980.25),
+  flow(november + 4, 4700, 3980.25),
+  flow(november + 5, 4700, 4269.41),
+];
 
-const withInsights = async (page: Page, projections = { average: average, lastPeriod: lastPeriod }) => {
+const withInsights = async (page: Page, projection = aProjection()) => {
   const overviews: string[] = [];
   const requested: string[] = [];
   await page.route(overviewRoute, (route) => {
@@ -70,10 +75,8 @@ const withInsights = async (page: Page, projections = { average: average, lastPe
     return route.fulfill({ json: overview });
   });
   await page.route(projectionRoute, (route) => {
-    const query = new URL(route.request().url()).searchParams;
-    const baseline = query.get('baseline') as keyof typeof projections;
-    requested.push(`${baseline}-${query.get('periods')}`);
-    return route.fulfill({ json: projections[baseline] });
+    requested.push(new URL(route.request().url()).searchParams.get('periods') ?? '');
+    return route.fulfill({ json: projection });
   });
   return { overviews: overviews, requested: requested };
 };
@@ -85,24 +88,21 @@ test.describe('Insights projection', () => {
     await signedIn(page);
   });
 
-  test('ShouldProjectTheAverageByDefault', async ({ page }) => {
+  test('ShouldProjectTheBudgetsAndUpcomingBills', async ({ page }) => {
     const { requested } = await withInsights(page);
 
     await page.goto('/insights');
 
     await expect(page.getByTestId('insights-projection-section').getByText('Projection', { exact: true })).toBeVisible();
-    await expect(page.getByTestId('insights-projection-baseline').getByRole('button')).toHaveText(['Average', 'Last period']);
-    await expect(choice(page, 'insights-projection-baseline', 'Average')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('insights-projection-baseline')).toHaveCount(0);
     await expect(choice(page, 'insights-projection-range', '6 months')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('insights-projection-total-income')).toHaveText('$28,200.00');
-    await expect(page.getByTestId('insights-projection-total-expenses')).toHaveText('$25,616.46');
-    await expect(page.getByTestId('insights-projection-total-net')).toHaveText('$2,583.54');
+    await expect(page.getByTestId('insights-projection-total-income')).toHaveText('$30,550.00');
+    await expect(page.getByTestId('insights-projection-total-expenses')).toHaveText('$25,370.66');
+    await expect(page.getByTestId('insights-projection-total-net')).toHaveText('$5,179.34');
     await expect(page.getByTestId('insights-projection-total-net')).toHaveCSS('color', positive);
-    await expect(page.getByTestId('insights-projection-note')).toHaveText(
-      'Average of your last 6 completed periods: $4,700.00 income, $4,269.41 expenses per period'
-    );
+    await expect(page.getByTestId('insights-projection-note')).toHaveText('Based on your budgets and upcoming bills');
     await expect(page.getByTestId('insights-projection-chart-footnote')).toHaveText('Excludes transfers between your accounts');
-    expect(new Set(requested)).toEqual(new Set(['average-6']));
+    expect(new Set(requested)).toEqual(new Set(['6']));
   });
 
   test('ShouldSitBetweenTheHistoryAndThisPeriod', async ({ page }) => {
@@ -125,7 +125,7 @@ test.describe('Insights projection', () => {
       ...['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
       ...['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
     ]);
-    await expect(page.getByTestId('insights-projection-chart-y-label')).toHaveText(['$0', '$2K', '$4K', '$6K']);
+    await expect(page.getByTestId('insights-projection-chart-y-label')).toHaveText(['$0', '$5K', '$10K']);
     await expect(page.getByTestId('insights-projection-chart-income')).toHaveAttribute('d', /^M[\d.]+,[\d.]+(L[\d.]+,[\d.]+){11}$/);
   });
 
@@ -157,29 +157,14 @@ test.describe('Insights projection', () => {
     }
   });
 
-  test('ShouldProjectTheLastPeriod', async ({ page }) => {
-    const { requested } = await withInsights(page);
-    await page.goto('/insights');
+  test('ShouldWarnWhenThePlanSpendsMoreThanTheIncome', async ({ page }) => {
+    await withInsights(page, aProjection({ series: Array.from({ length: 6 }, (_, index) => flow(november + index, 3900, 4420)) }));
 
-    await choice(page, 'insights-projection-baseline', 'Last period').click();
+    await page.goto('/insights');
 
     await expect(page.getByTestId('insights-projection-total-net')).toHaveText('-$3,120.00');
     await expect(page.getByTestId('insights-projection-total-net')).toHaveCSS('color', negative);
     await expect(page.getByTestId('insights-projection-chart-band').last()).toHaveAttribute('data-kind', 'deficit');
-    await expect(page.getByTestId('insights-projection-note')).toHaveText(
-      'Last completed period, October 2026: $3,900.00 income, $4,420.00 expenses per period'
-    );
-    expect(requested.at(-1)).toBe('lastPeriod-6');
-  });
-
-  test('ShouldNameTheOnlyPeriodAveraged', async ({ page }) => {
-    await withInsights(page, { average: aProjection(4700, 4269.41, { baselinePeriods: 1 }), lastPeriod: lastPeriod });
-
-    await page.goto('/insights');
-
-    await expect(page.getByTestId('insights-projection-note')).toHaveText(
-      'Average of your last completed period: $4,700.00 income, $4,269.41 expenses per period'
-    );
   });
 
   test('ShouldChangeItsRangeAlone', async ({ page }) => {
@@ -188,7 +173,7 @@ test.describe('Insights projection', () => {
 
     await choice(page, 'insights-projection-range', '1 year').click();
 
-    await expect.poll(() => requested.at(-1)).toBe('average-12');
+    await expect.poll(() => requested.at(-1)).toBe('12');
     await expect(choice(page, 'insights-range', '6 months')).toHaveAttribute('aria-pressed', 'true');
     expect(new Set(overviews)).toEqual(new Set(['6']));
   });
@@ -202,43 +187,39 @@ test.describe('Insights projection', () => {
 
     await expect.poll(() => overviews.at(-1)).toBe('3');
     await expect(choice(page, 'insights-projection-range', '6 months')).toHaveAttribute('aria-pressed', 'true');
-    expect(new Set(requested)).toEqual(new Set(['average-6']));
+    expect(new Set(requested)).toEqual(new Set(['6']));
   });
 
-  test('ShouldRememberTheChoices', async ({ page }) => {
+  test('ShouldRememberTheRange', async ({ page }) => {
     const { requested } = await withInsights(page);
     await page.goto('/insights');
-    await choice(page, 'insights-projection-baseline', 'Last period').click();
     await choice(page, 'insights-projection-range', '3 months').click();
-    await expect.poll(() => requested.at(-1)).toBe('lastPeriod-3');
+    await expect.poll(() => requested.at(-1)).toBe('3');
     const before = requested.length;
 
     await page.reload();
 
-    await expect(choice(page, 'insights-projection-baseline', 'Last period')).toHaveAttribute('aria-pressed', 'true');
     await expect(choice(page, 'insights-projection-range', '3 months')).toHaveAttribute('aria-pressed', 'true');
-    expect(new Set(requested.slice(before))).toEqual(new Set(['lastPeriod-3']));
+    expect(new Set(requested.slice(before))).toEqual(new Set(['3']));
   });
 
-  test('ShouldFallBackToTheAverage_WhenTheStoredChoiceIsUnknown', async ({ page }) => {
-    const { requested } = await withInsights(page);
-    await page.addInitScript(() => localStorage.setItem('holefeeder.insights.projection.baseline', 'median'));
-
-    await page.goto('/insights');
-
-    await expect(choice(page, 'insights-projection-baseline', 'Average')).toHaveAttribute('aria-pressed', 'true');
-    expect(new Set(requested)).toEqual(new Set(['average-6']));
-  });
-
-  test('ShouldExplainWhenThereIsNotEnoughHistory', async ({ page }) => {
-    await withInsights(page, { average: aProjection(0, 0, { baselinePeriods: 0 }), lastPeriod: lastPeriod });
+  test('ShouldExplainWhenNothingIsPlanned', async ({ page }) => {
+    await withInsights(page, aProjection({ hasPlan: false }));
 
     await page.goto('/insights');
 
     await expect(page.getByTestId('insights-projection-empty')).toHaveText(
-      'Not enough history yet. Your projection will show once you complete a period.'
+      'Nothing planned yet. Add budgets to your categories, or recurring income and bills, to see your projection.'
     );
     await expect(page.getByTestId('insights-projection-chart')).toHaveCount(0);
+  });
+
+  test('ShouldProjectWithoutAnyHistory', async ({ page }) => {
+    await withInsights(page, aProjection({ history: [] }));
+
+    await page.goto('/insights');
+
+    await expect(page.getByTestId('insights-projection-chart-x-label')).toHaveText(['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr']);
   });
 
   test('ShouldShowTheProjectedPeriodWithTheKeyboard', async ({ page }) => {
@@ -264,7 +245,8 @@ test.describe('Insights projection', () => {
     const rows = page.getByTestId('insights-projection-chart-table').locator('tbody tr');
     await expect(rows).toHaveCount(12);
     await expect(rows.nth(5)).toHaveText(/^October 2026\$3,900\.00\$4,420\.00$/);
-    await expect(rows.nth(6)).toHaveText(/^November 2026 \(projected\)\$4,700\.00\$4,269\.41$/);
+    await expect(rows.nth(6)).toHaveText(/^November 2026 \(projected\)\$4,700\.00\$3,980\.25$/);
+    await expect(rows.nth(7)).toHaveText(/^December 2026 \(projected\)\$4,700\.00\$5,180\.25$/);
   });
 
   test('ShouldShowLoading', async ({ page }) => {
@@ -310,12 +292,9 @@ test.describe('Insights projection', () => {
 
       await page.goto('/insights');
 
-      await expect(page.getByTestId('insights-projection-baseline').getByRole('button')).toHaveText(['Moyenne', 'Dernière période']);
       await expect(page.getByTestId('insights-projection-chart-projected')).toHaveText('Prévu');
       await expect(page.getByTestId('insights-projection-chart').getByText('Revenus prévus', { exact: true })).toBeVisible();
-      await expect(page.getByTestId('insights-projection-note')).toHaveText(
-        /^Moyenne de vos 6 dernières périodes terminées : 4\s700,00\s\$ de revenus et 4\s269,41\s\$ de dépenses par période$/
-      );
+      await expect(page.getByTestId('insights-projection-note')).toHaveText('Selon vos budgets et vos factures à venir');
     });
   });
 
@@ -327,7 +306,7 @@ test.describe('Insights projection', () => {
         history: Array.from({ length: 12 }, (_, index) => flow(index - 2, 120, 90)),
         series: Array.from({ length: 12 }, (_, index) => flow(november + index, 100, 80)),
       };
-      await withInsights(page, { average: aProjection(100, 80, year), lastPeriod: lastPeriod });
+      await withInsights(page, aProjection(year));
 
       await page.goto('/insights');
 
@@ -343,15 +322,14 @@ test.describe('Insights projection', () => {
         .toBe(0);
     });
 
-    test('ShouldStackTheChoicesWithoutScrollingSideways', async ({ page }) => {
-      await withInsights(page, { average: aProjection(1234567.89, 987654.32), lastPeriod: lastPeriod });
+    test('ShouldFillTheWidthWithoutScrollingSideways', async ({ page }) => {
+      await withInsights(page, aProjection({ series: Array.from({ length: 6 }, (_, index) => flow(november + index, 1234567.89, 987654.32)) }));
 
       await page.goto('/insights');
 
-      const baseline = (await page.getByTestId('insights-projection-baseline').boundingBox())!;
       const range = (await page.getByTestId('insights-projection-range').boundingBox())!;
-      expect(range.y).toBeGreaterThanOrEqual(baseline.y + baseline.height);
-      expect(range.width).toBeCloseTo(baseline.width, 0);
+      const historyRange = (await page.getByTestId('insights-range').boundingBox())!;
+      expect(range.width).toBeCloseTo(historyRange.width, 0);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBe(0);
     });

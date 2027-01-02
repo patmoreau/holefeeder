@@ -10,6 +10,7 @@ internal sealed class InsightsInMemory : IInsights
 {
     private readonly List<(CategoryType Type, InsightCategory Category)> _categories = [];
     private readonly List<(CategoryType Type, InsightEntry Entry)> _entries = [];
+    private readonly List<CategorySchedule> _schedules = [];
     private PeriodSettings? _settings;
     private ResultError? _failure;
 
@@ -23,6 +24,10 @@ internal sealed class InsightsInMemory : IInsights
     public Task<Result<IReadOnlyList<InsightEntry>>> GetEntriesAsync(User user, CategoryType type, CancellationToken cancellationToken) =>
         Task.FromResult<Result<IReadOnlyList<InsightEntry>>>(
             _failure is not null ? _failure : _entries.Where(entry => entry.Type == type).Select(entry => entry.Entry).ToList());
+
+    public Task<Result<IReadOnlyList<CategorySchedule>>> GetSchedulesAsync(User user, CategoryType type, CancellationToken cancellationToken) =>
+        Task.FromResult<Result<IReadOnlyList<CategorySchedule>>>(
+            _failure is not null ? _failure : _schedules.Where(schedule => schedule.Schedule.CategoryType == type).ToList());
 
     public void Use(PeriodSettings settings) => _settings = settings;
 
@@ -39,5 +44,12 @@ internal sealed class InsightsInMemory : IInsights
     public void Earn(InsightCategory category, DateOnly date, decimal amount, string tags = "") =>
         _entries.Add((CategoryType.Gain, new InsightEntry(date, category.Id, amount, tags)));
 
+    public void Schedule(
+        InsightCategory category, DateOnly date, decimal amount, IntervalType? intervalType = null, int frequency = 1, DateOnly? paidOn = null) =>
+        _schedules.Add(new CategorySchedule(category.Id, new CashflowSchedule(
+            AnId(), date, intervalType ?? IntervalType.Monthly, frequency, amount, TypeOf(category), paidOn, paidOn)));
+
     public void FailWith(ResultError error) => _failure = error;
+
+    private CategoryType TypeOf(InsightCategory category) => _categories.First(entry => entry.Category == category).Type;
 }
